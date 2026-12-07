@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>로그퍼트</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="540" height="960"></canvas>
+  <div id="hud-top">
+    <span id="h-floor"></span>
+    <div class="bar hp"><i id="hp-fill"></i><b id="hp-text"></b></div>
+    <div class="bar xp"><i id="xp-fill"></i><b id="xp-text"></b></div>
+    <span id="h-stats" data-tip="<b>공격력 · 방어도</b>공격력은 공으로 맞힐 때의 기본 피해, 방어도는 몬스터에게 받는 피해를 그만큼 줄인다"></span>
+    <span id="h-wind" data-tip="<b>바람</b>화살표 방향으로 분다. 0~9, 뜬 공만 밀리고 예측선에는 반영되지 않는다"><canvas id="wind-arrow" width="16" height="16"></canvas><b id="wind-text"></b></span>
+    <span id="h-hole" data-tip="<b>타수 · 파</b>파를 넘기면 한 타마다 피로로 체력 -2. 파 이내로 넣으면 보상이 하나 더"></span>
+    <button id="menu-btn">메뉴</button>
+    <button id="title-btn">타이틀</button>
+  </div>
+  <div id="hud-bot">
+    <div id="spin" data-tip="<b>타점</b>공의 어디를 칠지 눌러서 고른다. 아래 = 백스핀, 위 = 탑스핀, 좌우 = 휘는 공. 두 번 누르면 가운데로"><i id="spin-dot"></i></div>
+    <div id="clubs"></div>
+    <div id="slots"></div>
+    <button id="skill" class="slot skill" style="display:none"></button>
+    <div id="hint"></div>
+    <div id="gold" data-tip="<b>골드</b>몬스터·상자·층 돌파로 얻고, 지도의 상점 칸에서 쓴다"><img id="gold-i" alt=""><b id="gold-n">0</b></div>
+  </div>
+  <div id="relics"></div>
+  <div id="got"></div>
+  <div id="tip"></div>
+  <canvas id="minimap"></canvas>
+  <label id="dbg" data-tip="<b>디버그 모드</b>매 샷이 폭탄 공, 피해 9999"><input type="checkbox" id="dbg-on"><i></i>디버그</label>
+  <div id="boss"><b id="boss-name"></b><div class="bar bossbar"><i id="boss-fill"></i></div></div>
+  <div id="cine"><i class="lb t"></i><i class="lb b"></i><div class="cn"><small>BOSS</small><b id="cine-name"></b><span id="cine-sub"></span></div></div>
+  <div id="floats"></div>
+  <div id="toast"><div id="toast-main"></div><div id="toast-sub"></div></div>
+  <div id="banner"></div>
+  <div id="overlay"></div>
+</div>
+<!-- 순서가 중요하다: 앞 파일이 뒤 파일에서 쓰는 값을 먼저 만든다 -->
+<script src="js/art.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/story.js"></script>
+<script src="js/world.js"></script>
+<script src="js/level.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/state.js"></script>
+<script src="js/play.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/input.js"></script>
+<script src="js/touch.js"></script>
+<script src="js/update.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

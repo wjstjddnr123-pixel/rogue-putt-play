@@ -1,0 +1,4 @@
+Galmuri11 / Galmuri11-Bold
+제작: quiple (https://github.com/quiple/galmuri)
+라이선스: SIL Open Font License 1.1
+받은 곳: https://cdn.jsdelivr.net/npm/galmuri/dist/
