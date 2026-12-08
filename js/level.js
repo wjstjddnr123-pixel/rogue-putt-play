@@ -217,7 +217,7 @@ function tryBuild(idx, cw, ch, force, opt = {}) {
   if (!lv.bossMon) {
     const ne = RT.elite !== undefined ? RT.elite : (idx >= 1 && rnd() < .6 ? 1 : 0);
     for (const m of shuffle(lv.mons.filter(m => m.type !== 'mini' && m.type !== 'statue' && m.type !== 'bomber')).slice(0, ne)) makeElite(m);
-    if (lv.mons.some(m => m.elite)) lv.sealed = true;
+    const els = lv.mons.filter(m => m.elite); if (els.length) { lv.sealed = true; pick(els).key = true; }   // 엘리트 가운데 하나만 열쇠를 갖고 있다
     if (lv.chests.length && (RT.cursed || rnd() < .35)) pick(lv.chests).cursed = true;
   }
   lv.par = lv.bossMon ? Infinity : clamp(Math.round((far + 1) * .75) + 3, 4, 10);   // 보스 층은 타수 무제한

@@ -7,11 +7,11 @@ GLY.target = ['..XXXX..', '.X....X.', 'X..xx..X', 'X.xWWx.X', 'X.xWWx.X', 'X..xx
 GLY.door = ['.XXXXXX.', 'XXxxxxXX', 'XxxxxxxX', 'XxxxxxxX', 'XxxxxWxX', 'XxxxxxxX', 'XxxxxxxX', 'XxxxxxxX'];
 const NODE = {
   dungeon: { name: '던전', d: '한 층짜리 던전. 홀컵에 넣으면 유물을 고른다', g: 'door', col: '#cfc7a8' },
-  elite: { name: '엘리트 던전', d: '엘리트 3마리가 홀컵을 봉인한 층. 모두 쓰러뜨려야 열쇠가 나온다. 쓰러뜨릴 때마다 유물과 골드', g: 'sword', col: '#f0c552' },
+  elite: { name: '엘리트 던전', d: '엘리트 3마리가 홀컵을 봉인한 층. 그중 한 마리가 열쇠를 갖고 있어, 쓰러뜨리면 바로 봉인이 풀린다. 열쇠 엘리트는 유물도 떨어뜨린다', g: 'sword', col: '#f0c552' },
   shop: { name: '상점', d: '모은 골드로 물건을 산다', g: 'coin', col: '#ffd24a' },
   event: { name: '이벤트', d: '무슨 일이 생길지 모른다', g: 'qm', col: '#c08aff' },
-  game: { name: '시련과 놀이', d: '몬스터 없이 정해진 타수 안에 넣는 시련이거나, 던전 밖의 미니게임. 잘하면 유물', g: 'target', col: '#8ee06a' },
-  duel: { name: '녹스의 도전', d: '녹스와 한 홀 승부. 같은 홀컵에 먼저 넣는 쪽이 이긴다. 이기면 유물 2개, 지면 체력 -20', g: 'hole', col: '#c08aff' },
+  game: { name: '시련과 놀이', d: '몬스터 없이 정해진 타수 안에 넣는 시련이거나, 던전 밖의 미니게임(게이지 멈추기 · 컵 고르기 · 과녁 퍼팅 · 룬 기억). 완벽하게 해내면 유물, 아니면 골드', g: 'target', col: '#8ee06a' },
+  duel: { name: '녹스의 도전', d: '녹스와 한 홀 승부. 같은 홀컵에 먼저 넣는 쪽이 이긴다. 이기면 유물 1개와 골드 40, 지면 체력 -20', g: 'hole', col: '#c08aff' },
   rest: { name: '모닥불', d: '쉬어서 체력을 회복하거나, 단련해서 레벨을 올린다', g: 'flame', col: '#ff8a3a' },
   boss: { name: '최종 보스', d: '봉인된 홀컵을 지키는 보스. 타수 무제한', g: 'skull', col: '#ff3a5a' },
 };
@@ -50,7 +50,7 @@ const isFinal = () => G.map ? !!(G.map.cur && G.map.cur.type === 'boss') : G.hol
 const depth = () => G.map && G.map.cur ? G.map.cur.row : G.hole * 3;
 function enterNode(n) {
   const M = G.map; M.cur = n; n.done = true; M.hover = null;
-  const game = n.type === 'game' ? pick(['trial', 'gauge', 'cups']) : null;
+  const game = n.type === 'game' ? pick(['trial', 'gauge', 'cups', 'target', 'runes']) : null;
   if (n.type === 'dungeon' || n.type === 'elite' || n.type === 'boss' || n.type === 'duel' || game === 'trial') {
     const idx = n.type === 'boss' ? HOLES - 1 : n.row < 3 ? 0 : n.row < 6 ? 1 : 2, route = n.type === 'elite' ? 'elite' : n.sub;
     const theme = route === 'frozen' ? 'ice' : pick(idx === 0 ? ['crypt', 'fungal'] : idx === 1 ? ['crypt', 'ice', 'ruin', 'fungal'] : ['magma', 'ruin', 'ice', 'magma']);
@@ -85,12 +85,12 @@ function got(a) {                                // 화면 왼쪽에 큼직한 �
 }
 function showInv(back) {                         // 가방: 가진 능력·유물과 조합 진행
   if (back) G.invBack = back; if (G.invBack === 'play') { G.paused = true; G.aim = null; }
-  const abs = AB.filter(a => a.kind === 'ab' && has(a.id)), rel = AB.filter(a => a.kind === 'relic' && has(a.id)), pips = n => '■'.repeat(n) + '□'.repeat(5 - n), ic = id => `<img src="${byId(AB, id).icon}" alt="">`;
+  const abs = AB.filter(a => a.kind === 'ab' && has(a.id)), rel = AB.filter(a => a.kind === 'relic' && has(a.id)), pips = n => '■'.repeat(n) + '□'.repeat(ABL - n), ic = id => `<img src="${byId(AB, id).icon}" alt="">`;
   const ent = (a, sub) => `<div class="entry"><img src="${a.icon}" alt=""><div><b>${a.name}${sub}</b><span>${a.d(Math.max(1, cnt(a.id)))}</span></div></div>`;
   showOverlay(`<h2>가방</h2><p class="mapst">${HERO().name ? HERO().name + ' · ' : ''}${CHR().name} · 공격력 ${atk()} · 방어도 ${G.def} · 체력 ${Math.round(G.hp)} / ${G.maxHp} · 골드 ${G.gold} · 다시 뽑기 ${G.rerolls}</p><div class="list inv">
     <h3>유물 ${rel.length}</h3>${rel.length ? rel.map(a => ent(a, '')).join('') : '<p class="none">아직 없다</p>'}
     <h3>능력 ${abs.length} / ${ABMAX}</h3>${abs.length ? abs.map(a => ent(a, ` <i class="pips">${pips(cnt(a.id))}</i>`)).join('') : '<p class="none">아직 없다</p>'}
-    <h3>조합 — 두 능력이 모두 Lv5가 되면 완성</h3>${FUSE.map(([p, q, f]) => { const F = byId(AB, f), d = has(f); return `<div class="entry fz2${d ? ' done' : ''}"><div class="fzr">${ic(p)}<i>${cnt(p)}/5</i><u>+</u>${ic(q)}<i>${cnt(q)}/5</i><u>→</u>${ic(f)}</div><div><b>${F.name}${d ? ' — 완성' : ''}</b><span>${byId(AB, p).name} + ${byId(AB, q).name}<br>${F.desc.split(' — ')[1]}</span></div></div>`; }).join('')}</div>
+    <h3>조합 — 두 능력이 모두 Lv${ABL}가 되면 완성</h3>${FUSE.map(([p, q, f]) => { const F = byId(AB, f), d = has(f); return `<div class="entry fz2${d ? ' done' : ''}"><div class="fzr">${ic(p)}<i>${cnt(p)}/${ABL}</i><u>+</u>${ic(q)}<i>${cnt(q)}/${ABL}</i><u>→</u>${ic(f)}</div><div><b>${F.name}${d ? ' — 완성' : ''}</b><span>${byId(AB, p).name} + ${byId(AB, q).name}<br>${F.desc.split(' — ')[1]}</span></div></div>`; }).join('')}</div>
     <button class="btn2" data-act="invclose">닫기</button>`);
 }
 function closeInv() {

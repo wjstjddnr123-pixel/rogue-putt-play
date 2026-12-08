@@ -7,16 +7,19 @@ const SAFE = (() => {                             // 노치·홈 막대가 가�
   document.body.appendChild(d); const s = getComputedStyle(d), r = { t: parseFloat(s.paddingTop) || 0, b: parseFloat(s.paddingBottom) || 0 }; d.remove(); return r;
 })();
 const availH = () => innerHeight - SAFE.t - SAFE.b;
-// 세로 전용: 가로 540 도트 고정, 세로는 화면 비율에 맞춰 960(9:16)~1180(9:19.7) 사이로 정한다
-const VW = 540, VH = Math.max(960, Math.min(1180, Math.round(540 * availH() / Math.max(1, innerWidth) / 2) * 2)), SS = 1, CW = VW * SS, CH = VH * SS;
-const HUD_T = 84, HUD_B = 152;           // 위·아래 정보 띠 높이 (카메라가 이만큼은 가려진다고 본다)
+// 반응형: 세로로 긴 화면(휴대폰)은 540 × 960~1180, 가로로 넓은 화면(PC)은 960 × 540 으로 그린다. 모드는 시작할 때 정하고, 창 모양이 바뀌면 main.js 의 fit() 이 다시 불러온다
+const isPort = () => availH() > innerWidth * 1.05;
+const PORT = isPort();
+const VW = PORT ? 540 : 960, VH = PORT ? Math.max(960, Math.min(1180, Math.round(540 * availH() / Math.max(1, innerWidth) / 2) * 2)) : 540, SS = 1, CW = VW * SS, CH = VH * SS;
+const HUD_T = PORT ? 84 : 40, HUD_B = PORT ? 152 : 58;
+document.body.classList.add(PORT ? 'port' : 'land');           // 위·아래 정보 띠 높이 (카메라가 이만큼은 가려진다고 본다)
 const T = 32, R = 6;                     // 타일 크기, 공 반지름
 const CS = 9, CP = 10;                   // 방 안쪽 크기(타일), 방 간격
 const HOLES = 4;
 const PULL_MAX = 190, STEP = 1 / 120, GRAV = 900;
 const GREEN_R = 84, LIFT = .4;          // 그린 반지름, 뜬 공을 화면에서 위로 올려 그리는 비율
 
-const cv = document.getElementById('c'); cv.width = CW; cv.height = CH; document.documentElement.style.setProperty('--vh', VH);
+const cv = document.getElementById('c'); cv.width = CW; cv.height = CH; document.documentElement.style.setProperty('--vh', VH); document.documentElement.style.setProperty('--vw', VW);
 const ctx = cv.getContext('2d', { willReadFrequently: true });
 const $ = id => document.getElementById(id);
 

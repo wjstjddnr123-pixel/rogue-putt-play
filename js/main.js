@@ -21,9 +21,15 @@ function frame(now) {
   if (fps >= 60 || drawAcc >= iv - .004) { FK = fps >= 60 ? 1 : 60 / fps; drawAcc = fps >= 60 ? 0 : Math.min(drawAcc - iv, iv); draw(); if (tut) drawTut(); if (G.state === 'map') drawMap(); if (gal) drawGallery(); drawTavern(); drawVn(); if (G.mg) drawMg(); }
   requestAnimationFrame(frame);
 }
-function fit() { document.documentElement.style.setProperty('--k', Math.min(innerWidth / VW, availH() / VH)); }
+let modeT = 0;
+function fit() {
+  document.documentElement.style.setProperty('--k', Math.min(innerWidth / VW, availH() / VH));
+  clearTimeout(modeT);                              // 창이 세로↔가로로 바뀌면 그 모양에 맞는 화면으로 다시 연다 (던전 안에서는 지도로 나올 때까지 미룬다)
+  if (isPort() !== PORT) modeT = setTimeout(function chk() { if (isPort() === PORT) return; if (G.state === 'play' || G.state === 'clear' || G.state === 'over') { modeT = setTimeout(chk, 1500); return; } try { if (G.state === 'map' && G.map) sessionStorage.setItem('rp_resume', '1'); } catch (e) { /* 무시 */ } location.reload(); }, 500);
+}
 window.addEventListener('resize', fit);
 ball.x = LV.start.x; ball.y = LV.start.y; cam.x = LV.w / 2; cam.y = LV.h / 2;
 fit(); paintLevel(); renderHUD(); showTitle();
 requestAnimationFrame(frame);
 window.__rp = { G, ball, cam, CFG, AB, CLUBS, DEV, newRun, get LV() { return LV; }, buildLevel, stepBall, tileAt, fire, gainXp, hurt, HEROES, showTavern, story, applyHero, storyNext, useSkill, SKILLS, THEMES, showMini, showEvent, EVENTS, typeSkip, genMap, enterNode, showMap, mapAvail, META, galFx, showGallery, showInv, unlocked, greenD, showTut, get DBG() { return DBG; }, hitMonster, BOSSES, CHARS, ROUTES, FUSE, grantAbility, makeElite, step(sec) { for (let i = 0; i < sec * 60; i++) advance(1 / 60); }, tick(sec) { for (let i = 0; i < sec * 60; i++) advance(1 / 60); draw(); if (tut) drawTut(); if (G.state === 'map') drawMap(); if (gal) drawGallery(); drawTavern(); drawVn(); if (G.mg) drawMg(); } };
+if (typeof bootResume === 'function') bootResume();   // 창 모양이 바뀌어 다시 불러온 경우 하던 판으로 바로 돌아간다 (save.js)

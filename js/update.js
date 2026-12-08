@@ -78,7 +78,7 @@ function updateActors(dt) {
   for (const b of LV.bumpers) if (b.hit > 0) b.hit -= dt;
   for (const c of LV.chests) if (c.open) c.t += dt;
   // 경험치 구슬
-  const far = has('orbmag'), mag = far ? 60 + 30 * cnt('orbmag') : 34;
+  const far = has('orbmag'), mag = far ? 70 + 40 * cnt('orbmag') : 34;
   for (const o of LV.orbs) {
     const d = Math.hypot(ball.x - o.x, ball.y - o.y);
     if (active && d < mag && d > 1) { const s = (far ? 300 : 160) * dt; o.x += (ball.x - o.x) / d * s; o.y += (ball.y - o.y) / d * s; }
@@ -127,7 +127,7 @@ function physics(dt) {
         const cl = byId(CLUBS, G.shot.club);
         for (const m of LV.mons) if (!m.dead && Math.hypot(m.x - ball.x, m.y - ball.y) < m.r + R + 6) { floatText(m.x, m.y - 36, '내려찍기!', '#ffb030'); DIRECT = true; hitMonster(m, atk() * (cl && cl.stomp ? cl.stomp : 2)); DIRECT = false; const kd = Math.hypot(m.x - ball.x, m.y - ball.y) || 1; knock(m, (m.x - ball.x) / kd, (m.y - ball.y) / kd, 240); G.shake = Math.max(G.shake, .25); noise(.22, .1, 500, 80); }
       }
-      if (has('meteor') && !G.shot.landed) { G.meteorFx = { x: ball.x, y: ball.y, t: .35 }; burst(ball.x, ball.y, ['#ff8a3a', '#ffd24a'], 30, 240, { life: .5, size: 4 }); for (const m of LV.mons) if (!m.dead && Math.hypot(m.x - ball.x, m.y - ball.y) < 50 + 8 * cnt('meteor')) hitMonster(m, atk() * (.4 + .2 * cnt('meteor'))); G.shake = Math.max(G.shake, .2); }
+      if (has('meteor') && !G.shot.landed) { G.meteorFx = { x: ball.x, y: ball.y, t: .35 }; burst(ball.x, ball.y, ['#ff8a3a', '#ffd24a'], 30, 240, { life: .5, size: 4 }); for (const m of LV.mons) if (!m.dead && Math.hypot(m.x - ball.x, m.y - ball.y) < 50 + 10 * cnt('meteor')) hitMonster(m, atk() * (.5 + .25 * cnt('meteor'))); G.shake = Math.max(G.shake, .2); }
       if (has('inferno') && !G.shot.landed) for (let i = 0; i < 9; i++) G.fires.push({ x: ball.x + (i ? Math.cos(i * .785) * 30 : 0), y: ball.y + (i ? Math.sin(i * .785) * 26 : 0), life: 4, ph: rnd() * 6 });   // 조합: 불바다
       if (!G.shot.landed && !G.shot.ghost && G.shot.club === 'iron') {   // 아이언: 착지 충격파
         G.meteorFx = { x: ball.x, y: ball.y, t: .35 };
@@ -197,10 +197,10 @@ function physics(dt) {
       if (m.type === 'knight' && !(G.shot.bounces >= 1)) { floatText(m.x, m.y - 30, '막음', '#9fb8ff'); snd(520, .06, 'square', .05); noise(.08, .05, 3000, 1500, 'highpass'); knock(m, -nx, -ny, 50); }
       else {
         const cl = G.shot.active ? byId(CLUBS, G.shot.club) : null;
-        let dmg = atk() * (.6 + sp / 500) * (1 + .15 * cnt('chain') * Math.min(3, G.shot.bounces || 0)) * (cl ? cl.dmg : 1) * (CHR().rubber ? 1 + .2 * Math.min(3, G.shot.bounces || 0) : 1) * (G.shot.pierceS ? 2 : 1);
+        let dmg = atk() * (.6 + sp / 500) * (1 + .18 * cnt('chain') * Math.min(3, G.shot.bounces || 0)) * (cl ? cl.dmg * (cl.id === 'driver' ? 1 + .08 * cnt('long') + (has('bigshot') ? .35 : 0) : cl.id === 'putter' ? 1 + .08 * cnt('glove') : 1) : 1) * (CHR().rubber ? 1 + .2 * Math.min(3, G.shot.bounces || 0) : 1) * (G.shot.pierceS ? 2 : 1);
         if (cl && cl.id === 'putter') { m.combo = Math.min(5, (m.combo || 0) + 1); if (m.combo > 1) { dmg *= 1 + .25 * (m.combo - 1); floatText(m.x, m.y - 46, '연타 x' + m.combo, '#d8d4e6'); } } else m.combo = 0;   // 퍼터: 이어 칠수록 세진다
-        if (cl && cl.id === 'driver') { if (!m.boss) m.stun = .9; floatText(m.x, m.y - 46, '강타!', '#f0c552'); G.shake = Math.max(G.shake, .18); }   // 드라이버: 기절
-        if (rnd() < .08 * cnt('crit') + (HERO().crit || 0)) { dmg *= 3; floatText(m.x, m.y - 34, '급소!', '#ff5a5a'); }
+        if (cl && cl.id === 'driver') { if (!m.boss) m.stun = has('bigshot') ? 1.4 : .9; floatText(m.x, m.y - 46, '강타!', '#f0c552'); G.shake = Math.max(G.shake, .18); }   // 드라이버: 기절
+        if (rnd() < .1 * cnt('crit') + (HERO().crit || 0)) { dmg *= 3; floatText(m.x, m.y - 34, '급소!', '#ff5a5a'); }
         if (CHR().burn) { m.burn = 3; m.bt = .5; }                  // 화염 공: 불이 붙는다
         DIRECT = true; hitMonster(m, dmg); DIRECT = false; noise(.1, .07, 800, 200); knock(m, -nx, -ny, (150 + sp * .35) * (cl ? cl.kb : 1) * (CHR().kb || 1));
         if (m.dead) { ball.vx *= .85; ball.vy *= .85; continue; }     // 쓰러뜨리면 튕기지 않고 그대로 지나간다
@@ -209,7 +209,7 @@ function physics(dt) {
     } else if (!fast && m.type !== 'statue' && m.type !== 'bomber' && m.cd <= 0 && G.grace <= 0 && !(m.stun > 0)) {
       m.cd = 1.1; hurt(m.dmg, 'mon');
       if (G.state !== 'play') return;
-      hitMonster(m, atk() * .5 + 6 * cnt('thorn'), false);         // 부딪혀 온 몬스터도 반격 피해를 입고 뒤로 밀린다
+      hitMonster(m, atk() * .5 + 8 * cnt('thorn'), false);         // 부딪혀 온 몬스터도 반격 피해를 입고 뒤로 밀린다
       knock(m, -nx, -ny, 120);
     }
     if (fast && (has('pierce') || G.shot.pierceS) && m.type !== 'statue') continue;

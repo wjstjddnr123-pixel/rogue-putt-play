@@ -1,0 +1,40 @@
+/* 캐릭터 선택 창 (주점에서 모험가를 누르면 뜨는 창)
+   가로(PC): 왼쪽 = 큰 그림 + 이름, 오른쪽 = 막대 + 설명 + 공 + 출발
+   세로(휴대폰): 위 = 그림(왼쪽) + 이름·막대(오른쪽), 아래 = 설명 + 공 + 출발 */
+#overlay .tavpop.tsel {
+  display: grid; align-items: start; text-align: left;
+  width: calc(780px * var(--k)); max-width: calc(100% - 24px * var(--k)); max-height: calc(100% - 20px * var(--k)); overflow: hidden;
+  grid-template-columns: calc(226px * var(--k)) minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+  grid-template-areas: "fig bars" "fig info" "name info";
+  gap: calc(8px * var(--k)) calc(18px * var(--k)); padding: calc(16px * var(--k)) calc(18px * var(--k));
+}
+.tsel .tsfig { grid-area: fig; align-self: stretch; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(#1b1420, #2a1c2e 70%, #3a2416 70%, #2a180c); box-shadow: 0 0 0 calc(2px * var(--k)) #4d4768, 0 0 0 calc(4px * var(--k)) #08070c; overflow: hidden; }
+.tsel #tavbig { width: calc(226px * var(--k)); height: calc(250px * var(--k)); image-rendering: pixelated; display: block; }
+.tsel .tavh { grid-area: name; align-self: start; text-align: center; display: flex; flex-direction: column; gap: calc(2px * var(--k)); }
+.tsel.tavpop .tavh b { font-size: calc(30px * var(--k)); line-height: 1.1; } .tsel .tavh em { margin: 0; font-size: calc(15px * var(--k)); }
+.tsel .tsbars { grid-area: bars; display: flex; flex-direction: column; gap: calc(6px * var(--k)); padding-right: calc(34px * var(--k)); }
+.tsb { display: flex; align-items: center; gap: calc(8px * var(--k)); }
+.tsb > span { flex: none; width: calc(56px * var(--k)); font-size: calc(14px * var(--k)); font-weight: 700; color: #b0aac4; }
+.tsb > i { flex: 1; min-width: 0; display: flex; gap: calc(2px * var(--k)); height: calc(14px * var(--k)); padding: calc(2px * var(--k)); background: #08070c; box-shadow: 0 0 0 calc(2px * var(--k)) #3b3550; }
+.tsb > i u { flex: 1; background: #241c2e; } .tsb > i u.on { background: var(--c); box-shadow: inset 0 calc(3px * var(--k)) 0 #ffffff55, inset 0 calc(-3px * var(--k)) 0 #00000040; }
+.tsb > b { flex: none; width: calc(38px * var(--k)); text-align: right; font-size: calc(20px * var(--k)); color: #f4f1e8; text-shadow: var(--p) var(--p) 0 #08070c; }
+.tsel.tavpop .tavi { grid-area: info; min-width: 0; gap: calc(8px * var(--k)); }
+.tsel .tavi > span { font-size: calc(15px * var(--k)); line-height: 1.45; }
+.tsel .tavbs { gap: calc(8px * var(--k)); } .tsel .tball { min-width: 0; }
+.tsel.tavpop .btn { align-self: flex-end; white-space: nowrap; }
+
+/* 세로 화면 */
+body.port #overlay .tavpop.tsel {
+  width: calc(516px * var(--k)); top: 50%;
+  grid-template-columns: calc(176px * var(--k)) minmax(0, 1fr); grid-template-rows: auto 1fr auto;
+  grid-template-areas: "fig name" "fig bars" "info info";
+  gap: calc(10px * var(--k)) calc(14px * var(--k)); padding: calc(14px * var(--k));
+}
+body.port .tsel #tavbig { width: calc(176px * var(--k)); height: calc(195px * var(--k)); }
+body.port .tsel .tavh { text-align: left; padding-right: calc(40px * var(--k)); align-self: end; }
+body.port .tsel.tavpop .tavh b { font-size: calc(30px * var(--k)); } body.port .tsel .tavh em { font-size: calc(16px * var(--k)); }
+body.port .tsel .tsbars { padding-right: 0; gap: calc(10px * var(--k)); align-self: start; }
+body.port .tsb > span { width: calc(58px * var(--k)); font-size: calc(15px * var(--k)); } body.port .tsb > i { height: calc(18px * var(--k)); } body.port .tsb > b { font-size: calc(22px * var(--k)); width: calc(42px * var(--k)); }
+body.port .tsel .tavi > span { font-size: calc(16px * var(--k)); line-height: 1.5; }
+body.port .tsel.tavpop .btn { align-self: stretch; }
+body.port .tavx { width: calc(40px * var(--k)); height: calc(40px * var(--k)); font-size: calc(18px * var(--k)); }

@@ -34,6 +34,12 @@ window.addEventListener('contextmenu', e => {
   if (G.aim) G.aim = null;
   else if (canAct()) { G.club = (G.club + 1) % CLUBS.length; snd(500, .05); renderHUD(); }
 });
+window.addEventListener('keydown', e => {          // 1·2·3 = 드라이버·아이언·퍼터, Esc = 잠시 멈춤
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = ['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'].indexOf(e.code) % 3;
+  if (n >= 0 && e.code.match(/[123]$/) && canAct() && n < CLUBS.length) { if (G.club !== n) { G.club = n; snd(500, .05); renderHUD(); } e.preventDefault(); }
+  else if (e.code === 'Escape' && G.state === 'play' && !G.paused) showPause();
+});
 window.addEventListener('wheel', e => {
   if (e.target.closest && e.target.closest('.list, .mapscroll')) return;
   e.preventDefault();

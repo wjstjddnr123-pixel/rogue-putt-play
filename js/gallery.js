@@ -64,7 +64,7 @@ function galFx(k) {                              // 연출 재생: 시험용 던
     else if (k === 'lip') { put(-70); ball.y += 6; shot(2, 620); }   // 한가운데로 가면 깃대에 맞으므로 살짝 비켜 친다
     else if (k === 'levelup') { put(-50); setTimeout(() => { G.lv++; G.pending++; }, 500); }
     else if (k === 'relic') { put(-50); setTimeout(() => { const a = pick(abPool('relic')); grantAbility(a); got(a); renderHUD(); }, 600); }
-    else if (k === 'fuse') { put(-50); setTimeout(() => { for (const id of ['trail', 'meteor']) while (cnt(id) < 5) grantAbility(byId(AB, id)); }, 500); }
+    else if (k === 'fuse') { put(-50); setTimeout(() => { for (const id of ['trail', 'meteor']) while (cnt(id) < ABL) grantAbility(byId(AB, id)); }, 500); }
     else if (k === 'chest') { put(-70); const c = { type: 'chest', x: h.x - 20, y: h.y + 50, r: 12, open: false, t: 0 }; LV.chests.push(c); LV.circles.push(c); Object.assign(ball, { x: c.x - 50, y: c.y }); cam.x = ball.x; cam.y = ball.y; shot(2, 260); }
   }
   DEV.noMon = keep;

@@ -21,7 +21,7 @@ function showPause() {
   G.paused = true; G.aim = null; menuRoot = 'pause';
   showOverlay(`<h2>잠시 멈춤</h2><div class="menu"><button class="btn" data-act="resume">계속하기</button><button class="btn2" data-act="inv:pause">가방</button><button class="btn2" data-act="codex:ab">도감</button>
     <button class="btn2" data-act="settings">설정</button><button class="btn2" data-act="help">튜토리얼</button><button class="btn2" data-act="title">포기하고 타이틀로</button></div>
-    ${DEV.on ? `<div class="row devrow"><button class="btn2" data-act="devlv">레벨업</button><button class="btn2" data-act="devhp">체력 가득</button><button class="btn2" data-act="devab">능력 전부 Lv5</button><button class="btn2" data-act="devrelic">유물 전부</button><button class="btn2" data-act="devnext">다음 층</button><button class="btn2" data-act="devregen">맵 다시 만들기</button></div>` : ''}`);
+    ${DEV.on ? `<div class="row devrow"><button class="btn2" data-act="devlv">레벨업</button><button class="btn2" data-act="devhp">체력 가득</button><button class="btn2" data-act="devab">능력 전부 최고 레벨</button><button class="btn2" data-act="devrelic">유물 전부</button><button class="btn2" data-act="devnext">다음 층</button><button class="btn2" data-act="devregen">맵 다시 만들기</button></div>` : ''}`);
 }
 function showSettings() {
   const tg = (key, label) => `<div class="opt"><span>${label}</span><button class="btn2${CFG[key] ? ' sel' : ''}" data-act="toggle:${key}">${CFG[key] ? '켜짐' : '꺼짐'}</button></div>`;
@@ -39,7 +39,7 @@ function showCodex(tab) {
   const list = tab === 'ab' ? AB.filter(a => a.kind === 'ab').map(a => ({ icon: a.icon, name: a.name + ' (Lv 1~5)', desc: `Lv 1: ${a.d(1)}<br>Lv 5: ${a.d(5)}` })).concat(AB.filter(a => a.kind === 'fuse').map(a => ({ icon: a.icon, name: a.name + ' (조합)', desc: a.desc })))
     : tab === 'relic' ? AB.filter(a => a.kind === 'relic') : tab === 'club' ? [...CLUBS, ...BALLS] : gimmicks();
   showOverlay(`<h2>도감</h2><div class="row">${tabs.map(([k, n]) => `<button class="btn2${k === tab ? ' sel' : ''}" data-act="codex:${k}">${n}</button>`).join('')}</div>
-    <p class="note">${tab === 'ab' ? '능력은 레벨업할 때마다 고르고, 같은 능력을 다시 고르면 5단계까지 강해집니다. 짝이 되는 두 능력이 모두 Lv5가 되면 조합 능력이 완성됩니다(목록 맨 아래).' : tab === 'relic' ? '유물은 보물상자, 비밀 방, 층 돌파 보상으로 얻습니다. 하나씩만 가질 수 있습니다.' : ''}</p>
+    <p class="note">${tab === 'ab' ? '능력은 레벨업할 때마다 고르고, 같은 능력을 다시 고르면 4단계까지 강해집니다. 이미 가진 능력은 더 자주 나옵니다. 짝이 되는 두 능력이 모두 Lv4가 되면 조합 능력이 완성됩니다(목록 맨 아래).' : tab === 'relic' ? '유물은 보물상자, 비밀 방, 층 돌파 보상으로 얻습니다. 하나씩만 가질 수 있습니다.' : ''}</p>
     <div class="list">${list.map(e => `<div class="entry"><img src="${e.icon}" alt=""><div><b>${e.name}</b><span>${e.desc}</span></div></div>`).join('')}</div>${backBtn()}`);
 }
 function showDev() {

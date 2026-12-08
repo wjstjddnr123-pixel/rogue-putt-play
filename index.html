@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>로그퍼트</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/tavsel.css">
+<link rel="stylesheet" href="css/mini.css">
+<link rel="stylesheet" href="css/save.css">
 </head>
 <body>
 <div id="stage">
@@ -31,6 +34,7 @@
   </div>
   <div id="relics"></div>
   <div id="got"></div>
+  <div id="seal">홀컵 봉인 중</div>
   <div id="tip"></div>
   <canvas id="minimap"></canvas>
   <label id="dbg" data-tip="<b>디버그 모드</b>매 샷이 폭탄 공, 피해 9999"><input type="checkbox" id="dbg-on"><i></i>디버그</label>
@@ -43,6 +47,8 @@
 </div>
 <!-- 순서가 중요하다: 앞 파일이 뒤 파일에서 쓰는 값을 먼저 만든다 -->
 <script src="js/art.js"></script>
+<script src="js/art_big.js"></script>
+<script src="js/art_tavern.js"></script>
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
 <script src="js/map.js"></script>
@@ -59,6 +65,8 @@
 <script src="js/ui.js"></script>
 <script src="js/input.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/minigame2.js"></script>
+<script src="js/save.js"></script>
 <script src="js/update.js"></script>
 <script src="js/tiles.js"></script>
 <script src="js/sprites.js"></script>

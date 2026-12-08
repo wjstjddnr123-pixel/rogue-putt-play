@@ -35,8 +35,8 @@ $('overlay').addEventListener('click', e => {
   else if (act === 'reroll' || act === 'reroll1') {   // 전체 다시 뽑기 / 카드 한 장만 다시 뽑기
     if (G.rerolls <= 0 || G.picking) return;
     const cur = G.choices, pool = abPool(G.mode === 'relic' ? 'relic' : 'ab'), rest = pool.filter(a => !cur.includes(a));
-    if (act === 'reroll1') { if (!rest.length) return; G.rerolls--; cur[+arg] = pick(rest); renderChoice(+arg); }
-    else { G.rerolls--; G.choices = shuffle(rest.length >= cur.length ? rest : pool).slice(0, cur.length); renderChoice(); }
+    if (act === 'reroll1') { if (!rest.length) return; G.rerolls--; cur[+arg] = drawPool(rest, 1)[0]; renderChoice(+arg); }
+    else { G.rerolls--; G.choices = drawPool(rest.length >= cur.length ? rest : pool, cur.length); renderChoice(); }
     noise(.15, .05, 3000, 900, 'bandpass'); snd(620, .08, 'triangle', .05, 300);
   }
   else if (act === 'dev') showDev();
@@ -47,7 +47,7 @@ $('overlay').addEventListener('click', e => {
   else if (act === 'devlv') { G.lv++; G.pending++; G.paused = false; afterEvent(); }
   else if (act === 'devhp') { G.hp = G.maxHp; renderHUD(); }
   else if (act === 'devrelic') { for (const a of AB) if (a.kind === 'relic' && !has(a.id)) grantAbility(a); renderHUD(); b.textContent = '지급 완료'; }
-  else if (act === 'devab') { for (const a of AB) if (a.kind === 'ab') while (cnt(a.id) < 5) grantAbility(a); renderHUD(); b.textContent = '지급 완료'; }
+  else if (act === 'devab') { for (const a of AB) if (a.kind === 'ab') while (cnt(a.id) < ABL) grantAbility(a); renderHUD(); b.textContent = '지급 완료'; }
   else if (act === 'devnext') { if (G.hole < G.total - 1) { G.hole++; loadHole(); } }
   else if (act === 'devregen') { G.levels[G.hole] = buildLevel(G.hole, DEV.room >= 0 ? DEV.room : null); if (DEV.noMon) { const l = G.levels[G.hole]; l.mons = []; l.bossMon = null; l.sealed = false; } loadHole(); }
   else if (act === 'next') { if (G.map) { G.state = 'map'; showMap(); } else if (G.rush) { G.shop = null; showShop(); } else { G.hole++; loadHole(); } }
@@ -100,13 +100,13 @@ function drawWind() {                            // 바람 방향 화살표 (도
   for (const d of [-.7, .7]) for (let i = 1; i <= 5; i++) x.fillRect(Math.round(7 + cs * 6 - Math.cos(a + d) * i), Math.round(7 + sn * 6 - Math.sin(a + d) * i), 2, 2);
 }
 function renderHUD() {
-  renderStats();
+  renderStats(); document.body.classList.toggle('sealed', !!LV.sealed && G.state === 'play');
   $('h-floor').textContent = G.rush ? `보스 러시 ${G.hole + 1} / ${G.total}` : G.map ? `${G.map.cur ? G.map.cur.row + 1 : 0} / ${MAP_ROWS + 1}단계` : `${G.hole + 1}층 / ${HOLES}${LV.boss ? ' 최하층' : ''}`;
   $('h-hole').textContent = LV.duel ? `녹스와 대결 · ${G.strokes}타` : LV.trial ? `시련 ${G.strokes} / ${LV.trial.limit}타` : isFinite(LV.par) ? `${G.strokes}타 · 파 ${LV.par}` : `${G.strokes}타 · 무제한`;
   $('h-hole').style.color = G.strokes >= LV.par ? '#c9a0ff' : '';
   drawWind();
   $('wind-text').textContent = LV.wind.str ? '바람 ' + LV.wind.str : '무풍';
-  $('clubs').innerHTML = CLUBS.map((c, i) => `<button class="club${G.club === i ? ' sel' : ''}" data-club="${i}" data-tip="<b>${c.name} · ${c.fn}</b>${c.desc}"><img src="${c.icon}" alt="">${c.name}</button>`).join('');
+  $('clubs').innerHTML = CLUBS.map((c, i) => `<button class="club${G.club === i ? ' sel' : ''}" data-club="${i}" data-tip="<b>${c.name} · ${c.fn}</b>${c.desc}"><img src="${c.icon}" alt="">${PORT ? '' : `<kbd>${i + 1}</kbd>`}${c.name}</button>`).join('');
   let s = '';
   for (let i = 0; i < 3; i++) {
     const b = byId(BALLS, G.balls[i]);
@@ -118,7 +118,7 @@ function renderHUD() {
     : `<span class="relic ${a.kind}" data-tip="<b>${a.name}${a.kind === 'ab' ? ' Lv ' + cnt(a.id) : a.kind === 'fuse' ? ' (조합)' : ' (유물)'}</b>${a.d(Math.max(1, cnt(a.id)))}"><img src="${a.icon}" alt="">${a.kind === 'ab' ? `<em>${cnt(a.id)}</em>` : ''}</span>`).join('');
   const a = byId(BALLS, armedId());
   $('hint').textContent = ball.moving && G.shot.brake ? '화면을 누르면 그 자리에 멈춘다!'
-    : a ? `${a.name} 장전 — ${a.desc}` : `${CLUBS[G.club].name} · ${CLUBS[G.club].fn} (피해 ${Math.round(CLUBS[G.club].dmg * 100)}%) · 재사용 ${cdTime().toFixed(1)}초` + (spinLabel() ? ' · 타점: ' + spinLabel() : '');
+    : a ? `${a.name} 장전 — ${a.desc}` : `${CLUBS[G.club].name} · ${CLUBS[G.club].fn} (피해 ${Math.round(CLUBS[G.club].dmg * 100)}%) · 재사용 ${cdTime().toFixed(1)}초`;
 }
 $('slots').addEventListener('click', e => {
   const b = e.target.closest('[data-slot]'); if (!b || G.state !== 'play') return;

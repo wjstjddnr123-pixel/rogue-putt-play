@@ -7,7 +7,7 @@ const G = {
   featherUsed: false, wardUsed: false, phoenixUsed: false, spikeCd: 0, grace: 0,
   shake: 0, time: 0, over: false, levels: [], flash: 0,
   spin: { x: 0, y: 0 }, rerolls: 2, mode: null, relicDue: false, choices: [], swing: null, chip: false,
-  boltT: 1, missT: 1, missiles: [], fires: [], boltFx: null,
+  boltT: 1, missT: 1, missiles: [], fires: [], boltFx: null, axeT: 1.5, bladeT: 2, frostT: 2.5, axes: [], blades: [], mines: [], frostFx: null, novaFx: null,
   rush: false, total: HOLES, slow: 0, bossFx: null, lipT: 0, cupHit: 0, cd: 0, cdMax: 1, readyT: 0, queue: null, cine: null, tilt: 0, gold: 0, char: 'std', shop: null, inShop: false, routes: [], map: null, chSel: 'std', ev: null, invBack: null, hero: null, syn: false, rageT: 0, story: null, skCd: 0, invT: 0, frenzyT: 0, skFx: 0, pierceNext: false, eaten: null, offers: null, tavSel: null, tavBall: null, tavHover: -1,
 };
 let LV = buildLevel(2);
@@ -50,7 +50,7 @@ function drawMini() {
   mmx.clearRect(0, 0, mm.width, mm.height); mmx.drawImage(mmBase, 0, 0);
   for (const c of LV.chests) if (!c.open) dot(c.x, c.y, '#f0c552', 3);
   for (const o of LV.loot) dot(o.x, o.y, '#8ee06a', 3);
-  for (const m of LV.mons) dot(m.x, m.y, m.elite ? '#ffd24a' : '#ff5a4a', m.elite ? 3 : 2);
+  for (const m of LV.mons) dot(m.x, m.y, m.elite ? '#c08aff' : '#ff5a4a', m.elite ? 4 : 2);
   if (LV.sw && !LV.sw.on) dot(LV.sw.x, LV.sw.y, '#ff8ac0', 3);
   dot(LV.hole.x, LV.hole.y, Math.floor(G.time * 3) % 2 ? '#ffd24a' : '#ffffff', 4);
   dot(ball.x, ball.y, '#ffffff', 3); if (LV.duel && !LV.duel.done) dot(LV.duel.x, LV.duel.y, '#c08aff', 3);
@@ -74,7 +74,7 @@ const capR = () => has('maw') ? 16 : 10;
 const capV = () => has('maw') ? 660 : 400;
 const armedId = () => G.armed >= 0 ? G.balls[G.armed] : null;
 const fitZ = () => Math.min(1, VW / LV.w, (VH - HUD_T - HUD_B) / LV.h);
-const need = () => 24 + (G.lv - 1) * 14;
+const need = () => Math.round((24 + (G.lv - 1) * 14) * 1.3);   // 레벨이 오를수록 더 많이 든다
 let DBG = false;                                 // 디버그 모드 (오른쪽 아래 체크): 매 샷이 폭탄 공, 피해 9999
 const atk = () => DBG ? 9999 : Math.round(G.atk * (CHR().dmg || 1) * (has('berserk') && G.hp <= G.maxHp / 2 ? 2 : 1) * (G.rageT > 0 ? 1.3 : 1) * (G.frenzyT > 0 ? 1.5 : 1));
 const grounded = () => ball.z <= 0 && ball.vz <= 0;

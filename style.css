@@ -20,7 +20,7 @@ body {
   -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
   color: #e8e3d0;
 }
-#stage { position: relative; width: calc(540px * var(--k)); height: calc(var(--vh, 960) * 1px * var(--k)); overflow: hidden; }
+#stage { position: relative; width: calc(var(--vw, 960) * 1px * var(--k)); height: calc(var(--vh, 960) * 1px * var(--k)); overflow: hidden; }
 canvas, img { image-rendering: pixelated; image-rendering: crisp-edges; }
 #c { width: 100%; height: 100%; display: block; cursor: crosshair; }
 button { font: inherit; border-radius: 0; cursor: pointer; }
@@ -513,7 +513,7 @@ body.playing #dbg { display: flex; }
 #mgc { width: calc(440px * var(--k)); height: calc(140px * var(--k)); align-self: center; box-shadow: 0 0 0 calc(2px * var(--k)) #4d4768; cursor: pointer; }
 /* 어두운 술집 */
 #overlay.tav { padding: 0; justify-content: flex-start; gap: 0; background: #050409; }
-#tavc { width: 100%; height: auto; box-shadow: none; }
+#tavc { width: 100%; height: auto; box-shadow: none; image-rendering: auto; }
 #overlay p.tavcap { position: absolute; left: 0; width: 100%; bottom: calc(8px * var(--k)); font-size: calc(15px * var(--k)); color: #ffe9a8; text-shadow: var(--p) var(--p) 0 #000; pointer-events: none; }
 .tavpop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(600px * var(--k)); box-sizing: border-box; display: flex; gap: calc(14px * var(--k)); align-items: flex-start; padding: calc(16px * var(--k)); background: #120f1cf4; text-align: left;
   box-shadow: 0 0 0 var(--p) #8a5a2c, 0 0 0 calc(2 * var(--p)) #08070c, 0 0 0 calc(3 * var(--p)) #f0c552; }
@@ -537,113 +537,134 @@ body.playing #dbg { display: flex; }
 .list, .mapscroll { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 body.touch #dbg { display: none; }
 
-/* ───────── 세로 화면 (540 × 960~1180) ───────── */
-#hud-top { height: calc(70px * var(--k)); flex-wrap: wrap; align-content: flex-start; padding: calc(6px * var(--k)) calc(12px * var(--k)) calc(10px * var(--k)); gap: calc(6px * var(--k)) calc(10px * var(--k)); font-size: calc(14px * var(--k));
-  background-image: linear-gradient(#07060cf2 0 86%, transparent 86%), repeating-conic-gradient(#07060cf2 0 25%, transparent 0 50%); }
-#hud-top .bar.hp { width: calc(190px * var(--k)); } #hud-top .bar.xp { flex: 1; width: auto; min-width: calc(120px * var(--k)); }
-#h-floor { min-width: calc(86px * var(--k)); white-space: nowrap; } #h-stats { white-space: nowrap; }
-#menu-btn, #title-btn { padding: calc(5px * var(--k)) calc(10px * var(--k)); }
-#hud-bot { height: calc(118px * var(--k)); flex-wrap: wrap; align-content: flex-end; padding: calc(14px * var(--k)) calc(12px * var(--k)) calc(8px * var(--k)); gap: calc(8px * var(--k)) calc(10px * var(--k));
-  background-image: linear-gradient(transparent 0 10%, #07060cf2 10%), repeating-conic-gradient(#07060cf2 0 25%, transparent 0 50%); }
-#hint { display: none; } #gold { margin-left: auto; }
-#clubs { padding-right: 0; box-shadow: none; gap: calc(6px * var(--k)); }
-#slots { order: 5; flex: 1 0 56%; gap: calc(6px * var(--k)); } #skill { order: 6; }
-.club, .slot { height: calc(44px * var(--k)); padding: 0 calc(9px * var(--k)); font-size: calc(14px * var(--k)); }
-#spin { width: calc(48px * var(--k)); height: calc(48px * var(--k)); }
-#relics { top: calc(72px * var(--k)); left: calc(12px * var(--k)); max-width: calc(300px * var(--k)); }
-#minimap { top: calc(74px * var(--k)); right: calc(10px * var(--k)); }
-#boss { top: calc(112px * var(--k)); width: calc(340px * var(--k)); margin-left: calc(-170px * var(--k)); }
-#toast { top: calc(150px * var(--k)); }
-#dbg { bottom: calc(124px * var(--k)); }
-/* 겹침 화면: 폭 516 안에 넣는다 */
-#overlay { padding-left: calc(12px * var(--k)); padding-right: calc(12px * var(--k)); box-sizing: border-box; }
-#overlay > *, #overlay p.note, .list, .list.inv, .opts, .devrow, .tut-t, .evo, .chinfo, .galfx, .tavp, .stbox, .vn, .rule { max-width: 100%; box-sizing: border-box; }
-#overlay h2 { font-size: calc(26px * var(--k)); } #overlay p { max-width: 100%; }
-.list, .list.inv { width: 100%; max-height: calc((var(--vh, 960) - 330) * 1px * var(--k)); }
-.list.inv { grid-template-columns: 1fr; }
-.opts { width: 100%; } .opt .row { max-width: calc(260px * var(--k)); }
-#tutc { width: calc(510px * var(--k)); height: calc(204px * var(--k)); } .tut-t { width: 100%; }
-.cards { gap: calc(8px * var(--k)); width: 100%; justify-content: center; }
-.card { width: calc(156px * var(--k)); min-height: calc(210px * var(--k)); padding: calc(12px * var(--k)) calc(8px * var(--k)) calc(10px * var(--k)); }
-.cards { flex-wrap: wrap; }
-#overlay.cpop .cards { gap: calc(8px * var(--k)); }
-#overlay.cpop .card { width: calc(160px * var(--k)); min-height: calc(210px * var(--k)); }
-.cards:has(.card:nth-child(4)) .card { width: calc(236px * var(--k)); min-height: calc(180px * var(--k)); }
-.card .name { font-size: calc(17px * var(--k)); } .btn2.mini { font-size: calc(11px * var(--k)); padding: calc(6px * var(--k)) calc(8px * var(--k)); }
-.galfx { grid-template-columns: repeat(2, 1fr); width: 100%; } #galc { width: calc(516px * var(--k)); height: calc(235px * var(--k)); }
-.mapscroll { width: 100%; height: calc((var(--vh, 960) - 270) * 1px * var(--k)); overflow-x: hidden; overflow-y: auto; }
-.mapscroll #mapc, #mapc { width: 100%; height: auto; }
-.legend { flex-wrap: wrap; justify-content: center; gap: calc(6px * var(--k)) calc(12px * var(--k)); }
-.tavp { flex-direction: column; width: 100%; } .tavb { width: 100%; }
-.tavpop { width: calc(516px * var(--k)); flex-direction: column; align-items: stretch; top: 56%; }
-#overlay.tav { padding: 0; justify-content: center; }
-#overlay p.tavcap { bottom: calc(40px * var(--k)); }
-.vn { width: 100%; flex-direction: column; align-items: flex-start; gap: 0; } #stc { width: calc(150px * var(--k)); height: calc(250px * var(--k)); margin-bottom: calc(-10px * var(--k)); }
-.stbox { width: 100%; }
-#overlay.storyv { padding-bottom: calc(130px * var(--k)); }
-#overlay.cpop::before, #overlay.cpop .rays, #overlay.cpop .sparks, #overlay.cpop .flash { width: calc(540px * var(--k)); }
-#overlay.cpop .rays { margin-left: calc(-270px * var(--k)); margin-right: calc(-270px * var(--k)); }
-#overlay h1.logo { font-size: calc(104px * var(--k)); }
-#overlay p.tag { letter-spacing: .3em; font-size: calc(13px * var(--k)); }
-.title .rule { width: calc(420px * var(--k)); } .title .menu { width: calc(340px * var(--k)); }
-.title .btn, .title .btn2 { min-height: calc(46px * var(--k)); }
-
-/* ───────── 손가락 크기 (390 폭 기기에서 누르는 곳 40pt 안팎) ───────── */
-#hud-top { height: calc(84px * var(--k)); align-items: center; }
-#menu-btn { padding: calc(9px * var(--k)) calc(18px * var(--k)); font-size: calc(16px * var(--k)); } #title-btn { display: none; }
-#hud-bot { height: calc(152px * var(--k)); }
-.club, .slot { height: calc(58px * var(--k)); padding: 0 calc(11px * var(--k)); font-size: calc(15px * var(--k)); }
-#spin { width: calc(60px * var(--k)); height: calc(60px * var(--k)); }
-#skill { min-height: calc(58px * var(--k)); }
-#relics { top: calc(88px * var(--k)); } #minimap { top: calc(90px * var(--k)); }
-#inv-btn { min-height: calc(40px * var(--k)); padding: 0 calc(14px * var(--k)); font-size: calc(15px * var(--k)); }
-.relic { width: calc(40px * var(--k)); height: calc(40px * var(--k)); }
-#boss { top: calc(128px * var(--k)); } #toast { top: calc(170px * var(--k)); } #dbg { bottom: calc(158px * var(--k)); }
-.btn, .btn2 { min-height: calc(56px * var(--k)); }
-.btn2.mini { min-height: calc(46px * var(--k)); font-size: calc(13px * var(--k)); padding: calc(6px * var(--k)) calc(14px * var(--k)); }
-.opt { padding: calc(6px * var(--k)) calc(12px * var(--k)); }
-.opt .btn2 { min-height: calc(46px * var(--k)); min-width: calc(92px * var(--k)); } .opt .row .btn2 { min-width: calc(54px * var(--k)); }
-.opt input[type=range] { height: calc(12px * var(--k)); width: calc(210px * var(--k)); }
-.opt input[type=range]::-webkit-slider-thumb { width: calc(24px * var(--k)); height: calc(36px * var(--k)); }
-.opts { max-height: calc((var(--vh, 960) - 240) * 1px * var(--k)); overflow-y: auto; }
-.btn, .btn2 { white-space: nowrap; }
-.mapv .row { flex-wrap: wrap; justify-content: center; } .mapv .row .note { flex: 1 0 100%; text-align: center; }
-.mapscroll { height: calc((var(--vh, 960) - 330) * 1px * var(--k)); }
-#menu-btn { min-height: calc(54px * var(--k)); align-self: center; }
-.opt .row { flex-wrap: nowrap; max-width: none; } .opt > span { flex: 1; min-width: 0; padding-right: calc(8px * var(--k)); }
-
-/* ───────── 모바일 글 읽기 (세로 540 기준. 390 폭 기기에서 본문 12~13pt) ───────── */
+/* ───────── 어디서나: 글 줄바꿈 ───────── */
 .ghost { visibility: hidden; }
-body { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }      /* 한글은 낱말 단위로만 줄을 바꾼다 */
+body { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }      /* 한글은 낱말 단위로만 줄을 바꾼다 */
 #overlay p, .tut-t, #tip, .card .desc, .entry, .gotc span { text-wrap: pretty; }
 #overlay h2, #toast-main, #toast-sub, #overlay p.note, #overlay p.big, .card .name { text-wrap: balance; }
-#overlay p { font-size: calc(18px * var(--k)); line-height: 1.6; }
-#overlay p.note { font-size: calc(15px * var(--k)); line-height: 1.5; }
-#overlay p.foot { font-size: calc(14px * var(--k)); }
-/* 대화: 인물 아래에 폭 가득한 말 상자. 높이는 4줄로 고정해 대사가 바뀌어도 제자리 */
-.vnbox { width: 100%; flex: none; padding: calc(20px * var(--k)) calc(18px * var(--k)) calc(14px * var(--k)); gap: calc(10px * var(--k)); }
-.vnn { font-size: calc(21px * var(--k)); } .vnn em { font-size: calc(14px * var(--k)); }
-#overlay .vnt { font-size: calc(19px * var(--k)); line-height: 1.6; min-height: calc(19px * 1.6 * 4 * var(--k)); }
-.vntag { font-size: calc(15px * var(--k)); }
-.vno .btn2, .evo .btn2 { white-space: normal; flex-direction: column; align-items: flex-start; gap: calc(3px * var(--k)); padding: calc(10px * var(--k)) calc(14px * var(--k)); }
-.vno .btn2 b { font-size: calc(18px * var(--k)); white-space: normal; } .vno .btn2 span { font-size: calc(15px * var(--k)); line-height: 1.45; }
-/* 알림: 양옆 여백 안에서 균형 있게 줄을 나눈다 */
-#toast { left: calc(24px * var(--k)); width: calc(100% - 48px * var(--k)); }
-#toast-main { font-size: calc(24px * var(--k)); line-height: 1.3; } #toast-sub { font-size: calc(16px * var(--k)); line-height: 1.45; }
-/* 설명 풍선·튜토리얼·카드·목록 */
-#tip { max-width: calc(380px * var(--k)); font-size: calc(15px * var(--k)); line-height: 1.5; padding: calc(10px * var(--k)) calc(12px * var(--k)); } #tip b { font-size: calc(17px * var(--k)); }
-.tut-t { font-size: calc(17px * var(--k)); line-height: 1.6; min-height: calc(17px * 1.6 * 7 * var(--k)); } .tut-t b { font-size: calc(22px * var(--k)); }
-.card .desc { font-size: calc(14px * var(--k)); line-height: 1.45; } .card .kind { font-size: calc(12px * var(--k)); } .card .fz { font-size: calc(12px * var(--k)); }
-.opt { font-size: calc(16px * var(--k)); }
-#hud-top { font-size: calc(15px * var(--k)); }
-.list { grid-template-columns: 1fr; }
-.entry b { font-size: calc(18px * var(--k)); } .entry span { font-size: calc(15px * var(--k)); line-height: 1.45; }
-.st span { font-size: calc(14px * var(--k)); }
-.tball span, .tavpop .tball span { font-size: calc(14px * var(--k)); line-height: 1.35; } .tball em { font-size: calc(13px * var(--k)); }
-.tavpop .tball b { font-size: calc(16px * var(--k)); }
-#overlay p.tavlk { font-size: calc(14px * var(--k)); line-height: 1.45; } #overlay p.chsp { font-size: calc(16px * var(--k)); line-height: 1.5; }
-#overlay p.tavcap { bottom: calc(96px * var(--k)); left: calc(20px * var(--k)); width: calc(100% - 40px * var(--k)); font-size: calc(16px * var(--k)); }
-.tavpop ~ .tavcap, #overlay.tav:has(.tavpop) p.tavcap { display: none; }
-.legend { font-size: calc(14px * var(--k)); } #overlay p.mapst { font-size: calc(16px * var(--k)); }
-.gotc span { font-size: calc(14px * var(--k)); }
-.cards { align-items: stretch; } .cardwrap .card { flex: 1; }
+#spin { display: none !important; }                /* 타점 기능은 뺐다 (공은 언제나 가운데를 친다) */
+.club kbd { font: inherit; font-size: .8em; color: #8d87a3; margin-right: calc(4px * var(--k)); }
+#seal { position: absolute; left: 50%; top: calc(46px * var(--k)); transform: translateX(-50%); display: none; padding: calc(3px * var(--k)) calc(12px * var(--k)); font-size: calc(13px * var(--k)); font-weight: 800; color: #e8d0ff; background: #2a0c50e6; box-shadow: 0 0 0 calc(2px * var(--k)) #c08aff, 0 0 0 calc(4px * var(--k)) #08070c; pointer-events: none; z-index: 4; white-space: nowrap; animation: sealp 1.2s steps(6) infinite alternate; }
+body.playing.sealed #seal { display: block; } #stage.cine #seal { visibility: hidden; }
+@keyframes sealp { to { box-shadow: 0 0 0 calc(2px * var(--k)) #ff7ab8, 0 0 0 calc(4px * var(--k)) #08070c; color: #fff; } }
+body.port #seal { top: calc(136px * var(--k)); font-size: calc(15px * var(--k)); padding: calc(5px * var(--k)) calc(14px * var(--k)); }
+/* 보상 카드 창: 띠(배경)가 내용 크기를 따라간다 (--bc 가운데 높이, --bh 높이, --bw 폭은 play.js 의 fitBand 가 잰다) → 버튼이 띠 밖으로 나가지 않는다 */
+#overlay.cpop::before, #overlay.cpop .rays, #overlay.cpop .sparks, #overlay.cpop .flash { top: var(--bc, 50%); height: var(--bh, calc(392px * var(--k))); width: var(--bw, calc(720px * var(--k))); }
+#overlay.cpop .rays { margin: calc(var(--bh, calc(392px * var(--k))) / -2) calc(var(--bw, calc(720px * var(--k))) / -2); }
+#overlay.cpop .cards { align-items: stretch; } #overlay.cpop .cardwrap .card { flex: 1; }
+#overlay.cpop .cards:has(> :nth-child(4)) { gap: calc(14px * var(--k)); } #overlay.cpop .cards:has(> :nth-child(4)) .card { width: calc(172px * var(--k)); }
+.cards:has(> :nth-child(5)) { flex-wrap: wrap; justify-content: center; max-width: calc(820px * var(--k)); }
+/* 획득 알림: 글은 두 줄까지만 */
+.gotc > div { flex: 1; min-width: 0; } .gotc span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* 아래부터는 세로 화면(body.port)에서만 적용된다. 가로 화면(PC)은 위의 기본 배치를 쓴다 */
+/* ───────── 세로 화면 (540 × 960~1180) ───────── */
+body.port #hud-top { height: calc(70px * var(--k)); flex-wrap: wrap; align-content: flex-start; padding: calc(6px * var(--k)) calc(12px * var(--k)) calc(10px * var(--k)); gap: calc(6px * var(--k)) calc(10px * var(--k)); font-size: calc(14px * var(--k));
+  background-image: linear-gradient(#07060cf2 0 86%, transparent 86%), repeating-conic-gradient(#07060cf2 0 25%, transparent 0 50%); }
+body.port #hud-top .bar.hp { width: calc(190px * var(--k)); } body.port #hud-top .bar.xp { flex: 1; width: auto; min-width: calc(120px * var(--k)); }
+body.port #h-floor { min-width: calc(86px * var(--k)); white-space: nowrap; } body.port #h-stats { white-space: nowrap; }
+body.port #menu-btn, body.port #title-btn { padding: calc(5px * var(--k)) calc(10px * var(--k)); }
+body.port #hud-bot { height: calc(118px * var(--k)); flex-wrap: wrap; align-content: flex-end; padding: calc(14px * var(--k)) calc(12px * var(--k)) calc(8px * var(--k)); gap: calc(8px * var(--k)) calc(10px * var(--k));
+  background-image: linear-gradient(transparent 0 10%, #07060cf2 10%), repeating-conic-gradient(#07060cf2 0 25%, transparent 0 50%); }
+body.port #hint { display: none; } body.port #gold { margin-left: auto; }
+body.port #clubs { padding-right: 0; box-shadow: none; gap: calc(6px * var(--k)); }
+body.port #slots { order: 5; flex: 1 0 56%; gap: calc(6px * var(--k)); } body.port #skill { order: 6; }
+body.port .club, body.port .slot { height: calc(44px * var(--k)); padding: 0 calc(9px * var(--k)); font-size: calc(14px * var(--k)); }
+body.port #spin { width: calc(48px * var(--k)); height: calc(48px * var(--k)); }
+body.port #relics { top: calc(72px * var(--k)); left: calc(12px * var(--k)); max-width: calc(300px * var(--k)); }
+body.port #minimap { top: calc(74px * var(--k)); right: calc(10px * var(--k)); }
+body.port #boss { top: calc(112px * var(--k)); width: calc(340px * var(--k)); margin-left: calc(-170px * var(--k)); }
+body.port #toast { top: calc(150px * var(--k)); }
+body.port #dbg { bottom: calc(124px * var(--k)); }/* 겹침 화면: 폭 516 안에 넣는다 */
+
+body.port #overlay { padding-left: calc(12px * var(--k)); padding-right: calc(12px * var(--k)); box-sizing: border-box; }
+body.port #overlay > *, body.port #overlay p.note, body.port .list, body.port .list.inv, body.port .opts, body.port .devrow, body.port .tut-t, body.port .evo, body.port .chinfo, body.port .galfx, body.port .tavp, body.port .stbox, body.port .vn, body.port .rule { max-width: 100%; box-sizing: border-box; }
+body.port #overlay h2 { font-size: calc(26px * var(--k)); } body.port #overlay p { max-width: 100%; }
+body.port .list, body.port .list.inv { width: 100%; max-height: calc((var(--vh, 960) - 330) * 1px * var(--k)); }
+body.port .list.inv { grid-template-columns: 1fr; }
+body.port .opts { width: 100%; } body.port .opt .row { max-width: calc(260px * var(--k)); }
+body.port #tutc { width: calc(510px * var(--k)); height: calc(204px * var(--k)); } body.port .tut-t { width: 100%; }
+body.port .cards { gap: calc(8px * var(--k)); width: 100%; justify-content: center; }
+body.port .card { width: calc(156px * var(--k)); min-height: calc(210px * var(--k)); padding: calc(12px * var(--k)) calc(8px * var(--k)) calc(10px * var(--k)); }
+body.port .cards { flex-wrap: wrap; }
+body.port #overlay.cpop .cards { gap: calc(8px * var(--k)); }
+body.port #overlay.cpop .card { width: calc(160px * var(--k)); min-height: calc(210px * var(--k)); }
+body.port #overlay.cpop .cards:has(> :nth-child(4)) { gap: calc(10px * var(--k)); max-width: calc(500px * var(--k)); } body.port #overlay.cpop .cards:has(> :nth-child(4)) .card { width: calc(236px * var(--k)); min-height: calc(170px * var(--k)); }
+body.port .cards:has(> :nth-child(4)) .card { width: calc(236px * var(--k)); min-height: calc(180px * var(--k)); }
+body.port .card .name { font-size: calc(17px * var(--k)); } body.port .btn2.mini { font-size: calc(11px * var(--k)); padding: calc(6px * var(--k)) calc(8px * var(--k)); }
+body.port .galfx { grid-template-columns: repeat(2, 1fr); width: 100%; } body.port #galc { width: calc(516px * var(--k)); height: calc(235px * var(--k)); }
+body.port .mapscroll { width: 100%; height: calc((var(--vh, 960) - 270) * 1px * var(--k)); overflow-x: hidden; overflow-y: auto; }
+body.port .mapscroll #mapc, body.port #mapc { width: 100%; height: auto; }
+body.port .legend { flex-wrap: wrap; justify-content: center; gap: calc(6px * var(--k)) calc(12px * var(--k)); }
+body.port .tavp { flex-direction: column; width: 100%; } body.port .tavb { width: 100%; }
+body.port .tavpop { width: calc(516px * var(--k)); flex-direction: column; align-items: stretch; top: 56%; }
+body.port #overlay.tav { padding: 0; justify-content: center; }
+body.port #overlay p.tavcap { bottom: calc(40px * var(--k)); }
+body.port .vn { width: 100%; flex-direction: column; align-items: flex-start; gap: 0; } body.port #stc { width: calc(150px * var(--k)); height: calc(250px * var(--k)); margin-bottom: calc(-10px * var(--k)); }
+body.port .stbox { width: 100%; }
+body.port #overlay.storyv { padding-bottom: calc(130px * var(--k)); }
+body.port #overlay h1.logo { font-size: calc(104px * var(--k)); }
+body.port #overlay p.tag { letter-spacing: .3em; font-size: calc(13px * var(--k)); }
+body.port .title .rule { width: calc(420px * var(--k)); } body.port .title .menu { width: calc(340px * var(--k)); }
+body.port .title .btn, body.port .title .btn2 { min-height: calc(46px * var(--k)); }/* ───────── 손가락 크기 (390 폭 기기에서 누르는 곳 40pt 안팎) ───────── */
+
+
+body.port #hud-top { height: calc(84px * var(--k)); align-items: center; }
+body.port #menu-btn { padding: calc(9px * var(--k)) calc(18px * var(--k)); font-size: calc(16px * var(--k)); } body.port #title-btn { display: none; }
+body.port #hud-bot { height: calc(152px * var(--k)); }
+body.port .club, body.port .slot { height: calc(58px * var(--k)); padding: 0 calc(11px * var(--k)); font-size: calc(15px * var(--k)); }
+body.port #spin { width: calc(60px * var(--k)); height: calc(60px * var(--k)); }
+body.port #skill { min-height: calc(58px * var(--k)); }
+body.port #relics { top: calc(88px * var(--k)); } body.port #minimap { top: calc(90px * var(--k)); }
+body.port #inv-btn { min-height: calc(40px * var(--k)); padding: 0 calc(14px * var(--k)); font-size: calc(15px * var(--k)); }
+body.port .relic { width: calc(40px * var(--k)); height: calc(40px * var(--k)); }
+body.port #boss { top: calc(128px * var(--k)); } body.port #toast { top: calc(170px * var(--k)); } body.port #dbg { bottom: calc(158px * var(--k)); }
+body.port .btn, body.port .btn2 { min-height: calc(56px * var(--k)); }
+body.port .btn2.mini { min-height: calc(46px * var(--k)); font-size: calc(13px * var(--k)); padding: calc(6px * var(--k)) calc(14px * var(--k)); }
+body.port .opt { padding: calc(6px * var(--k)) calc(12px * var(--k)); }
+body.port .opt .btn2 { min-height: calc(46px * var(--k)); min-width: calc(92px * var(--k)); } body.port .opt .row .btn2 { min-width: calc(54px * var(--k)); }
+body.port .opt input[type=range] { height: calc(12px * var(--k)); width: calc(210px * var(--k)); }
+body.port .opt input[type=range]::-webkit-slider-thumb { width: calc(24px * var(--k)); height: calc(36px * var(--k)); }
+body.port .opts { max-height: calc((var(--vh, 960) - 240) * 1px * var(--k)); overflow-y: auto; }
+body.port .btn, body.port .btn2 { white-space: nowrap; }
+body.port .mapv .row { flex-wrap: wrap; justify-content: center; } body.port .mapv .row .note { flex: 1 0 100%; text-align: center; }
+body.port .mapscroll { height: calc((var(--vh, 960) - 330) * 1px * var(--k)); }
+body.port #menu-btn { min-height: calc(54px * var(--k)); align-self: center; }
+body.port .opt .row { flex-wrap: nowrap; max-width: none; } body.port .opt > span { flex: 1; min-width: 0; padding-right: calc(8px * var(--k)); }/* ───────── 모바일 글 읽기 (세로 540 기준. 390 폭 기기에서 본문 12~13pt) ───────── */
+
+
+body.port #overlay p { font-size: calc(18px * var(--k)); line-height: 1.6; }
+body.port #overlay p.note { font-size: calc(15px * var(--k)); line-height: 1.5; }
+body.port #overlay p.foot { font-size: calc(14px * var(--k)); }/* 대화: 인물 아래에 폭 가득한 말 상자. 높이는 4줄로 고정해 대사가 바뀌어도 제자리 */
+
+body.port .vnbox { width: 100%; flex: none; padding: calc(20px * var(--k)) calc(18px * var(--k)) calc(14px * var(--k)); gap: calc(10px * var(--k)); }
+body.port .vnn { font-size: calc(21px * var(--k)); } body.port .vnn em { font-size: calc(14px * var(--k)); }
+body.port #overlay .vnt { font-size: calc(19px * var(--k)); line-height: 1.6; min-height: calc(19px * 1.6 * 4 * var(--k)); }
+body.port .vntag { font-size: calc(15px * var(--k)); }
+body.port .vno .btn2, body.port .evo .btn2 { white-space: normal; flex-direction: column; align-items: flex-start; gap: calc(3px * var(--k)); padding: calc(10px * var(--k)) calc(14px * var(--k)); }
+body.port .vno .btn2 b { font-size: calc(18px * var(--k)); white-space: normal; } body.port .vno .btn2 span { font-size: calc(15px * var(--k)); line-height: 1.45; }/* 알림: 양옆 여백 안에서 균형 있게 줄을 나눈다 */
+
+body.port #toast { left: calc(24px * var(--k)); width: calc(100% - 48px * var(--k)); }
+body.port #toast-main { font-size: calc(24px * var(--k)); line-height: 1.3; } body.port #toast-sub { font-size: calc(16px * var(--k)); line-height: 1.45; }/* 설명 풍선·튜토리얼·카드·목록 */
+
+body.port #tip { max-width: calc(380px * var(--k)); font-size: calc(15px * var(--k)); line-height: 1.5; padding: calc(10px * var(--k)) calc(12px * var(--k)); } body.port #tip b { font-size: calc(17px * var(--k)); }
+body.port .tut-t { font-size: calc(17px * var(--k)); line-height: 1.6; min-height: calc(17px * 1.6 * 7 * var(--k)); } body.port .tut-t b { font-size: calc(22px * var(--k)); }
+body.port .card .desc { font-size: calc(14px * var(--k)); line-height: 1.45; } body.port .card .kind { font-size: calc(12px * var(--k)); } body.port .card .fz { font-size: calc(12px * var(--k)); }
+body.port .opt { font-size: calc(16px * var(--k)); }
+body.port #hud-top { font-size: calc(15px * var(--k)); }
+body.port .list { grid-template-columns: 1fr; }
+body.port .entry b { font-size: calc(18px * var(--k)); } body.port .entry span { font-size: calc(15px * var(--k)); line-height: 1.45; }
+body.port .st span { font-size: calc(14px * var(--k)); }
+body.port .tball span, body.port .tavpop .tball span { font-size: calc(14px * var(--k)); line-height: 1.35; } body.port .tball em { font-size: calc(13px * var(--k)); }
+body.port .tavpop .tball b { font-size: calc(16px * var(--k)); }
+body.port #overlay p.tavlk { font-size: calc(14px * var(--k)); line-height: 1.45; } body.port #overlay p.chsp { font-size: calc(16px * var(--k)); line-height: 1.5; }
+body.port #overlay p.tavcap { bottom: calc(96px * var(--k)); left: calc(20px * var(--k)); width: calc(100% - 40px * var(--k)); font-size: calc(16px * var(--k)); }
+body.port .tavpop ~ .tavcap, body.port #overlay.tav:has(.tavpop) p.tavcap { display: none; }
+body.port .legend { font-size: calc(14px * var(--k)); } body.port #overlay p.mapst { font-size: calc(16px * var(--k)); }
+body.port .gotc span { font-size: calc(14px * var(--k)); }
+body.port .cards { align-items: stretch; } body.port .cardwrap .card { flex: 1; }
+body.port #got { top: calc(140px * var(--k)); left: calc(12px * var(--k)); right: calc(12px * var(--k)); }
+body.port .gotc { width: 100%; padding: calc(8px * var(--k)) calc(12px * var(--k)); gap: calc(10px * var(--k)); } body.port .gotc img { width: calc(40px * var(--k)); height: calc(40px * var(--k)); }
+body.port .gotc b { font-size: calc(18px * var(--k)); } body.port .gotc small { font-size: calc(13px * var(--k)); }
+body.sealed #toast { top: calc(84px * var(--k)); } body.port.sealed #toast { top: calc(186px * var(--k)); }
+body.port #got { top: calc(182px * var(--k)); gap: calc(14px * var(--k)); }

@@ -1,0 +1,5 @@
+/* 추가 미니게임 (과녁 퍼팅 · 룬 기억): 캔버스 220×110 도트를 2배로 */
+#mgc.mg2 { width: calc(440px * var(--k)); height: calc(220px * var(--k)); max-width: 100%; touch-action: none; -webkit-user-select: none; user-select: none; image-rendering: pixelated; }
+.mg2btn { min-width: calc(200px * var(--k)); touch-action: none; -webkit-user-select: none; user-select: none; }
+body.port .mg2btn { min-height: calc(56px * var(--k)); }
+body.land #mgc.mg2 { width: calc(400px * var(--k)); height: calc(200px * var(--k)); }

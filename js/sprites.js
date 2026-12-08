@@ -61,10 +61,25 @@ function pdisc(c, x, y, rx, ry, col) {
   c.fillStyle = col; x = Math.round(x); y = Math.round(y); ry = Math.max(2, Math.round(ry / 2) * 2);
   for (let dy = -ry; dy < ry; dy += 2) { const h = Math.round(rx * Math.sqrt(Math.max(0, 1 - ((dy + 1) / ry) ** 2)) / 2) * 2; if (h > 0) c.fillRect(x - h, y + dy, h * 2, 2); }
 }
+const eliteCv = document.createElement('canvas'); eliteCv.width = eliteCv.height = 96;
 function drawMon(c, m, t) {
   const x = Math.round(m.dx === undefined ? m.x : m.dx), y = Math.round(m.dy === undefined ? m.y : m.dy), hit = m.hurtT > 0, r = m.r;
   if (m.boss) { drawBoss(c, m, x, y, t); return; }
-  if (m.elite) { c.fillStyle = '#0b0a12'; c.fillRect(x - 7, y - r - 13, 14, 6); c.fillStyle = '#f0c552'; c.fillRect(x - 6, y - r - 9, 12, 2); for (const i of [-6, -1, 4]) c.fillRect(x + i, y - r - 12, 2, 3); }   // 엘리트: 왕관
+  if (m.elite && !m.noRim) {                       // 엘리트: 보라색 계열 빛이 흐르는 테두리 + 큰 왕관
+    const e = eliteCv.getContext('2d'); e.setTransform(1, 0, 0, 1, 0, 0); e.globalCompositeOperation = 'source-over'; e.clearRect(0, 0, 96, 96);
+    drawMon(e, Object.assign({}, m, { x: 48, y: 60, dx: 48, dy: 60, noRim: true, stun: 0, hurtT: 0 }), t);
+    const gr = e.createLinearGradient(0, 96 * ((t * .9) % 1) - 96, 0, 96 * ((t * .9) % 1) + 96);
+    for (let i = 0; i <= 8; i++) gr.addColorStop(i / 8, ['#7a3aff', '#c08aff', '#ff7ab8', '#ffffff', '#c08aff'][i % 5 === 4 ? 1 : i % 4]);
+    e.globalCompositeOperation = 'source-in'; e.fillStyle = gr; e.fillRect(0, 0, 96, 96);
+    const w = 2 + (Math.sin(t * 6) > .3 ? 1 : 0);
+    for (const [ox, oy] of [[-w, 0], [w, 0], [0, -w], [0, w], [-2, -2], [2, -2], [-2, 2], [2, 2]]) c.drawImage(eliteCv, x - 48 + ox, y - 60 + oy);
+  }
+  if (m.elite) {
+    const cy = y - r - 20 + Math.round(Math.sin(t * 4) * 1.5);
+    c.fillStyle = '#0b0a12'; c.fillRect(x - 12, cy + 3, 24, 9); for (const i of [-12, -3, 6]) c.fillRect(x + i, cy - 2, 6, 6);
+    c.fillStyle = '#f0c552'; c.fillRect(x - 10, cy + 5, 20, 5); for (const i of [-10, -1, 8]) c.fillRect(x + i, cy, 2, 5);
+    c.fillStyle = '#fff3b0'; c.fillRect(x - 10, cy + 5, 20, 1); c.fillStyle = '#c08aff'; c.fillRect(x - 1, cy + 6, 2, 3); c.fillStyle = '#ff7ab8'; c.fillRect(x - 7, cy + 7, 2, 2); c.fillRect(x + 5, cy + 7, 2, 2);
+  }
   if (m.stun > 0) for (let i = 0; i < 2; i++) { const a = t * 7 + i * 3.14; c.fillStyle = '#ffe08a'; c.fillRect(Math.round(x + Math.cos(a) * 10) - 1, Math.round(y - r - 8 + Math.sin(a) * 3) - 1, 3, 3); }
   if (m.type === 'archer' || m.type === 'healer' || m.type === 'mason' || m.type === 'eater') drawMon2(c, m, x, y, t);
   else if (MCOL[m.type]) {

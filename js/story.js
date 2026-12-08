@@ -162,7 +162,7 @@ const EVENTS = [
 const REST = { t: '모닥불', w: 'po', s: '"보스 방이 코앞이야. 여기서 숨 좀 돌려. 쉬어도 좋고, 스윙을 가다듬어도 좋아."', o: [['쉰다', '체력을 최대치의 40%만큼 회복', 0, () => { const n = Math.round(G.maxHp * .4); G.hp = Math.min(G.maxHp, G.hp + n); return '푹 쉬었다. 체력 +' + n; }], ['단련한다', '즉시 레벨업 — 능력을 하나 고른다', 0, () => { G.lv++; G.pending++; return '스윙을 가다듬었다. 레벨이 올랐다!'; }]] };
 // ───────── 어두운 술집: 모험가들이 저마다 다른 자리에 있다. 누르면 창이 뜬다 ─────────
 // x, y = 발밑, s = 크기(멀수록 작다), seat = 앉음
-const TAV_POS = { leon: { x: 96, y: 206, s: 4, seat: true }, mira: { x: 398, y: 150, s: 3, seat: false }, volt: { x: 300, y: 118, s: 3, seat: true }, hanna: { x: 236, y: 214, s: 4, seat: true }, grim: { x: 150, y: 132, s: 3, seat: true } };
+const TAV_POS = { leon: { x: 94, y: 214, s: 4, seat: true }, mira: { x: 398, y: 152, s: 3, seat: false }, volt: { x: 331, y: 122, s: 3, seat: true }, hanna: { x: 268, y: 210, s: 4, seat: true }, grim: { x: 150, y: 130, s: 3, seat: true } };
 const tavL = document.createElement('canvas'); tavL.width = 440; tavL.height = 240;
 function showTavern(sel) {
   G.paused = true; G.aim = null; if (!G.offers) G.offers = {};
@@ -172,55 +172,82 @@ function showTavern(sel) {
   if (h) {                                         // 고른 모험가의 창
     if (!G.offers[h.id]) { const pool = h.balls.map(id => byId(CHARS, id)), un = shuffle(pool.filter(unlocked)); G.offers[h.id] = un.slice(0, 3).concat(shuffle(pool.filter(c => !unlocked(c)))).slice(0, 3); }
     const off = G.offers[h.id], lk = h.balls.map(id => byId(CHARS, id)).filter(c => !unlocked(c)), b = byId(CHARS, G.tavBall), hp = Math.round(h.hp * ((b && b.hp) || 100) / 100);
-    pop = `<div class="tavpop"><button class="tavx" data-act="tavclose">✕</button><canvas id="tavpc" width="34" height="50"></canvas><div class="tavi"><div class="tavh"><b>${h.name}</b><em>${h.job}</em></div><span>${h.d}</span>
-      <div class="chstats"><div class="st"><span>체력</span><b>${hp}</b></div><div class="st"><span>공격력</span><b>${Math.round(h.atk * ((b && b.dmg) || 1))}</b></div><div class="st"><span>방어도</span><b>${h.def + ((b && b.def) || 0) + (b && h.fav === b.id && h.id === 'leon' ? 2 : 0)}</b></div></div>
+    const atkV = Math.round(h.atk * ((b && b.dmg) || 1)), defV = h.def + ((b && b.def) || 0) + (b && h.fav === b.id && h.id === 'leon' ? 2 : 0);
+    const bar = (lb, v, max, col) => `<div class="tsb"><span>${lb}</span><i style="--c:${col}">${Array.from({ length: 12 }, (_, k) => `<u${k < Math.round(clamp(v / max, 0, 1) * 12) ? ' class="on"' : ''}></u>`).join('')}</i><b>${v}</b></div>`;
+    pop = `<div class="tavpop tsel"><button class="tavx" data-act="tavclose">✕</button><div class="tsfig"><canvas id="tavbig" width="113" height="125"></canvas></div><div class="tavh"><b>${h.name}</b><em>${h.job}</em></div>
+      <div class="tsbars">${bar('체력', hp, 120, '#e0564e')}${bar('공격력', atkV, 26, '#f0c552')}${bar('방어도', defV, 6, '#6a8ad8')}</div>
+      <div class="tavi"><span>${h.d}</span>
       <p class="chsp"><b>능력</b>${h.sp}</p>
       <div class="tavbs">` + off.map(c => { const ok = unlocked(c), fav = h.fav === c.id; return `<button class="tball${G.tavBall === c.id ? ' sel' : ''}${ok ? '' : ' lock'}${fav ? ' fav' : ''}" data-act="tball:${c.id}" data-tip="${ballTip(c)}${fav ? '<br><i>궁합 — ' + h.syn + '</i>' : ''}"${ok ? '' : ' disabled'}><img src="${ok ? 'art/gpt_set/balls/sd/' + c.id + '.png' : ballIcon('#3b3550')}" alt=""><b>${c.name}</b><span>${ok ? c.d : '잠김'}</span>${fav ? '<em>궁합</em>' : ''}</button>`; }).join('') + `</div>
       ${lk.length ? `<p class="tavlk">잠긴 공 — ${lk.map(c => `${c.name}: ${c.need[2]} (${Math.min(META[c.need[0]], c.need[1])}/${c.need[1]})`).join(' · ')}</p>` : ''}
       <button class="btn" data-act="depart"${b ? '' : ' disabled'}>${b ? '출발 — ' + b.name : '공을 고르세요'}</button></div></div>`;
   }
-  showOverlay(`<canvas id="tavc" width="440" height="240"></canvas><p class="tavcap">여관 '마지막 티샷' — 함께 내려갈 모험가에게 말을 걸어 보세요</p>${pop}<button class="btn2 mini tavback" data-act="title">타이틀로</button>`);
+  showOverlay(`<canvas id="tavc" width="1760" height="960"></canvas><p class="tavcap">여관 '마지막 티샷' — 함께 내려갈 모험가에게 말을 걸어 보세요</p>${pop}<button class="btn2 mini tavback" data-act="title">타이틀로</button>`);
   $('overlay').classList.add('tav');
   const cv2 = $('tavc'), at = e => { const r = cv2.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440, y = (e.clientY - r.top) / r.height * 240; let k = -1; HEROES.forEach((q, i) => { const p = TAV_POS[q.id]; if (Math.abs(x - p.x) < 6 * p.s && y > p.y - 26 * p.s && y < p.y + 4) k = i; }); return k; };
   cv2.addEventListener('mousemove', e => { const k = at(e); G.tavHover = k; cv2.style.cursor = k >= 0 ? 'pointer' : 'default'; if (k >= 0) tipShow(`<b>${HEROES[k].name} · ${HEROES[k].job}</b>${HEROES[k].sp}<br><i>눌러서 말을 건다</i>`, e.clientX, e.clientY); else tipHide(); });
   cv2.addEventListener('mouseleave', () => { G.tavHover = -1; tipHide(); });
   cv2.addEventListener('click', e => { const k = at(e); if (k >= 0) { snd(660, .06, 'square', .04); tipHide(); showTavern(HEROES[k].id); } else if (G.tavSel) showTavern(null); });
-  if (h) { const c = $('tavpc').getContext('2d'); c.imageSmoothingEnabled = false; drawHero(c, h.look, 17, 49, 2, 0, { still: true }); }
   drawTavern();
 }
+// 고른 모험가의 큰 그림(원형 105×115). 한 장짜리 그림을 숨쉬듯 움직인다: 윗몸이 1px 오르내리고, 그림자가 따라 줄었다 늘고, 가끔 반짝인다
+const BIG_IMG = {};
+function drawTavBig() {
+  const cv2 = $('tavbig'), id = G.tavSel; if (!cv2 || !id || typeof ART_BIG === 'undefined' || !ART_BIG[id]) return;
+  const im = BIG_IMG[id] || (BIG_IMG[id] = Object.assign(new Image(), { src: ART_BIG[id] })); if (!im.complete || !im.naturalWidth) return;
+  const c = cv2.getContext('2d'), t = Math.floor(performance.now() / 1000 * 12) / 12, W = 113, H = 125, x0 = 4, y0 = 6, cut = 66;
+  const br = Math.sin(t * 2.4) > .2 ? 1 : 0, sway = Math.sin(t * 1.2) > .92 ? 1 : 0;                  // 숨: 윗몸이 1px 올라간다 / 가끔 한 번 더 들썩
+  c.imageSmoothingEnabled = false; c.clearRect(0, 0, W, H);
+  const pulse = Math.floor(t * 3) % 2; c.fillStyle = 'rgba(240,197,82,.10)'; for (let r = 0; r < 4; r++) { const w = 92 - r * 18 + pulse * 2; c.fillRect(Math.round(W / 2 - w / 2), 26 + r * 9, w, 70 - r * 16); }   // 뒤의 불빛
+  c.fillStyle = 'rgba(0,0,0,.45)'; const sw = 60 - br * 4; c.fillRect(Math.round(W / 2 - sw / 2), y0 + 110, sw, 4); c.fillRect(Math.round(W / 2 - sw / 2) + 6, y0 + 114, sw - 12, 2);   // 그림자
+  c.drawImage(im, 0, cut, 105, 115 - cut, x0, y0 + cut, 105, 115 - cut);                              // 아랫몸은 그대로
+  if (br + sway) c.drawImage(im, 0, cut - 1, 105, 1, x0, y0 + cut - br - sway, 105, br + sway);       // 벌어진 틈은 한 줄을 늘려 메운다
+  c.drawImage(im, 0, 0, 105, cut, x0, y0 - br - sway, 105, cut);                                      // 윗몸
+  const k = Math.floor(t * 1.1), ph = (t * 1.1) % 1;                                                  // 가끔 반짝이는 별
+  if (ph < .35) { const sx = 14 + ((k * 37) % 84), sy = 10 + ((k * 53) % 60), a = ph < .12 || ph > .24 ? 1 : 2; c.fillStyle = '#fff3b0'; c.fillRect(sx, sy - a, 1, a * 2 + 1); c.fillRect(sx - a, sy, a * 2 + 1, 1); }
+}
+const TAV_BG = Object.assign(new Image(), { src: typeof ART_TAVERN === 'undefined' ? '' : ART_TAVERN });
+// 배경은 한 장 그림(art/tavern). 그 위에 코드로 움직임을 얹는다: 불꽃 일렁임, 등불·촛불 숨쉬는 빛, 달빛 속 먼지, 불티
+const TAV_GLOW = [[80, 100, 62, '255,140,50', 8, 0], [170, 45, 26, '255,190,90', 5.3, 1], [236, 49, 26, '255,190,90', 4.7, 2.2], [360, 49, 26, '255,190,90', 5.9, 3.1], [52, 152, 20, '255,200,110', 7.1, .7], [214, 144, 20, '255,200,110', 6.3, 1.9], [379, 157, 20, '255,200,110', 6.7, 4]];
 function drawTavern() {
   const cv2 = $('tavc'); if (!cv2) return;
-  const c = cv2.getContext('2d'), t = G.time, R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); }; c.imageSmoothingEnabled = false; c.globalAlpha = 1;
-  R(0, 0, 440, 240, '#2a1a10'); for (let x = 0; x < 440; x += 24) R(x, 0, 22, 96, '#3a2416'); R(0, 30, 440, 3, '#1c1008'); R(0, 96, 440, 5, '#1c1008');                 // 벽
-  for (let y = 101; y < 240; y += 14) { R(0, y, 440, 13, y % 28 ? '#4a2e1a' : '#44291a'); for (let x = (y % 28 ? 30 : 0); x < 440; x += 60) R(x, y, 2, 13, '#2e1a0e'); }      // 마루
-  R(352, 34, 60, 50, '#0b0a12'); R(356, 38, 52, 42, '#16224a'); R(390, 44, 8, 8, '#fff3b0'); R(381, 38, 2, 42, '#0b0a12'); R(356, 58, 52, 2, '#0b0a12'); for (let i = 0; i < 6; i++) R(360 + (i * 37) % 46, 42 + (i * 23) % 34, 1, 1, '#c9c3da');   // 창밖의 밤
-  R(12, 40, 70, 62, '#15101a'); R(8, 34, 78, 8, '#5c5868'); R(8, 34, 78, 2, '#7e7a8e'); R(22, 56, 50, 46, '#0b0a12');                                     // 벽난로
-  for (let i = 0; i < 7; i++) { const fh = 16 + Math.round(Math.sin(t * 9 + i * 1.7) * 6 + Math.sin(t * 5 + i) * 4); R(25 + i * 6, 102 - fh, 6, fh, i % 2 ? '#ff8a3a' : '#ffd24a'); R(27 + i * 6, 102 - fh * .5, 2, fh * .5, '#fff0a0'); }
-  R(238, 60, 140, 5, '#6e4420'); R(238, 60, 140, 2, '#8a5a2c'); R(242, 65, 132, 40, '#3a2210'); for (let x = 250; x < 374; x += 22) R(x, 65, 2, 40, '#2a180c');   // 바
-  R(232, 20, 150, 3, '#1c1008'); for (let i = 0; i < 9; i++) { R(238 + i * 16, 9, 6, 11, ['#8ee06a', '#e0564e', '#6fe8ff', '#f0c552', '#c08aff'][i % 5]); R(239 + i * 16, 6, 4, 3, '#f4f1e8'); }
-  drawHero(c, NPCS.ordo.look, 262, 62, 3, t, { seat: true, ph: 5 }); R(240, 60, 140, 3, '#8a5a2c');                                                    // 주인
-  for (const [bx, by] of [[110, 124], [182, 110]]) { R(bx, by, 22, 26, '#6e4420'); R(bx, by + 4, 22, 3, '#3a2210'); R(bx, by + 18, 22, 3, '#3a2210'); R(bx, by, 22, 2, '#8a5a2c'); }   // 통
-  R(286, 104, 26, 4, '#5a3a1a'); R(296, 108, 6, 14, '#3a2210');                                                                                         // 바 의자
+  const c = cv2.getContext('2d'), t = Math.floor(G.time * 12) / 12, R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };   // 움직임은 초당 12장으로 끊는다
+  c.setTransform(4, 0, 0, 4, 0, 0); c.imageSmoothingEnabled = false; c.globalAlpha = 1;                 // 캔버스는 1760x960, 좌표는 440x240 그대로
+  const ok = TAV_BG.complete && TAV_BG.naturalWidth;
+  if (ok) c.drawImage(TAV_BG, 0, 0, 440, 240); else R(0, 0, 440, 240, '#14102a');
+  if (ok) {                                                                                   // 벽난로 불꽃: 그림의 불을 2px 기둥으로 잘라 높이를 따로 늘였다 줄인다
+    for (let x = 62; x < 102; x += 2) { const k = 1 + .08 * Math.sin(t * 9 + x * .7) + .05 * Math.sin(t * 5.3 + x * 1.9), h = Math.round(34 * k); c.drawImage(TAV_BG, x * 4, 328, 8, 136, x, 116 - h, 2, h); }
+  }
+  for (let i = 0; i < 5; i++) { const p = (t * .45 + i * .21) % 1, ex = 66 + ((i * 37) % 28) + Math.round(Math.sin(t * 2 + i * 2) * 2); c.globalAlpha = 1 - p; R(ex, Math.round(96 - p * 34), 1, 1, i % 2 ? '#ffd24a' : '#ff8a3a'); }   // 불티
+  c.globalAlpha = 1;
+  for (const [fx, fy] of [[52, 148], [214, 140], [379, 153]]) { const f = Math.floor(t * 7 + fx) % 3; R(fx - 1, fy - 2 - (f === 0 ? 1 : 0), 2, 2 + (f === 0 ? 1 : 0), '#fff0a0'); if (f === 1) R(fx, fy - 4, 1, 1, '#ffd24a'); }   // 촛불
+  for (let i = 0; i < 16; i++) {                                                              // 달빛 줄기 속 먼지: 창(410,60)에서 바닥(310,200)으로 비스듬히 떨어진다
+    const p = (t * .035 + i * .137) % 1, w = ((i * 53) % 40) - 20, x = Math.round(404 - p * 100 + w + Math.sin(t * .8 + i) * 3), y = Math.round(70 + p * 140);
+    c.globalAlpha = (.35 + .35 * Math.sin(t * 2.1 + i * 1.3)) * Math.sin(p * Math.PI); R(x, y, 1, 1, '#cfe0ff');
+  }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 4; i++) if (Math.floor(t * 1.5 + i * 1.7) % 5 === 0) R([398, 411, 404, 420][i], [34, 54, 66, 76][i], 1, 1, '#ffffff');   // 창밖 별 깜박임
+  const bar = () => { if (ok) c.drawImage(TAV_BG, 852, 316, 624, 184, 213, 79, 156, 46); };
+  drawHero(c, NPCS.ordo.look, 244, 94, 3, t, { seat: true, ph: 5 }); bar();                   // 주인: 바 뒤에 서 있다 (바 그림을 다시 덮는다)
   const order = [...HEROES].sort((a, b) => TAV_POS[a.id].y - TAV_POS[b.id].y);
   for (const h of order) {
     const p = TAV_POS[h.id], i = HEROES.indexOf(h);
-    if (h.id === 'leon') { R(118, 178, 70, 6, '#8a5a2c'); R(118, 184, 70, 3, '#5a3a1a'); R(148, 187, 10, 40, '#3a2210'); R(150, 164, 16, 14, '#d8d4e6'); R(150, 164, 16, 4, '#f4f1e8'); R(156, 158, 4, 6, '#e0564e'); }   // 둥근 탁자와 벗어 둔 투구
-    if (h.id === 'hanna') { R(190, 190, 90, 6, '#8a5a2c'); R(190, 196, 90, 3, '#5a3a1a'); R(200, 199, 8, 34, '#3a2210'); R(262, 199, 8, 34, '#3a2210'); }
-    pdisc(c, p.x, p.y + 2, 6 * p.s, 2 * p.s, 'rgba(0,0,0,.4)');
-    drawHero(c, h.look, p.x, h.id === 'hanna' ? p.y - 22 : p.y, p.s, t, { seat: p.seat, ph: i * 1.3 });
-    if (h.id === 'hanna') { R(190, 190, 90, 6, '#8a5a2c'); R(190, 190, 90, 2, '#a87038'); for (let k = 0; k < 5; k++) R(250 + k * 5, 186 - (k % 2) * 2, 4, 4, Math.floor(t * 3 + k) % 4 ? '#ffd24a' : '#fff3b0'); R(198, 180, 8, 10, '#f4f1e8'); R(199, 176 - (Math.floor(t * 6) % 2), 4, 4, '#ff8a3a'); }   // 금화를 세는 중
-    if (h.id === 'volt') { R(312, 96, 14, 10, '#6a44a8'); R(313, 97, 12, 8, '#f4f1e8'); R(319, 96, 1, 10, '#3a2470'); }                                  // 책
-    if (h.id === 'grim') { R(164, 110, 9, 11, '#b9b4c8'); R(164, 108, 9, 3, '#f4f1e8'); R(173, 113, 3, 5, '#8d87a3'); }                                  // 잔
+    pdisc(c, p.x, p.y + 2, 6 * p.s, 2 * p.s, 'rgba(0,0,0,.45)');
+    drawHero(c, h.look, p.x, p.y, p.s, t, { seat: p.seat, ph: i * 1.3 });
+    if (h.id === 'hanna') for (let k = 0; k < 5; k++) R(222 + k * 5, 153 - (k % 2) * 2, 4, 4, Math.floor(t * 3 + k) % 4 ? '#ffd24a' : '#fff3b0');   // 탁자 위 금화
+    if (h.id === 'volt') { R(316, 75, 14, 8, '#6a44a8'); R(317, 76, 12, 6, '#f4f1e8'); R(323, 75, 1, 8, '#3a2470'); }                                // 바 위의 책
   }
-  for (const lx of [150, 300]) { R(lx, 0, 2, 18, '#1c1008'); R(lx - 5, 18, 12, 12, '#3a2210'); R(lx - 3, 20, 8, 8, Math.floor(t * 7 + lx) % 2 ? '#ffd24a' : '#ffb030'); }   // 매달린 등불
-  // 어둠과 불빛
-  const l = tavL.getContext('2d'); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, 440, 240); l.fillStyle = 'rgba(6,4,12,.8)'; l.fillRect(0, 0, 440, 240); l.globalCompositeOperation = 'destination-out';
+  // 어둠과 불빛: 그림에 빛이 이미 들어 있어 어둠은 옅게만 덮고, 불빛 자리와 고른 모험가를 뚫는다
+  const l = tavL.getContext('2d'); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, 440, 240); l.fillStyle = 'rgba(6,4,16,.38)'; l.fillRect(0, 0, 440, 240); l.globalCompositeOperation = 'destination-out';
   const lit = (x, y, r, a) => { const g = l.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.5, `rgba(0,0,0,${a * .6})`); g.addColorStop(1, 'rgba(0,0,0,0)'); l.fillStyle = g; l.fillRect(x - r, y - r, r * 2, r * 2); };
-  lit(46, 90, 120 + Math.sin(t * 8) * 6, .95); lit(150, 30, 70, .7); lit(300, 30, 80, .75); lit(202, 180, 46, .7); lit(384, 60, 60, .45);
+  lit(80, 104, 120 + Math.sin(t * 8) * 6, .95); lit(170, 46, 60, .8); lit(236, 50, 60, .8); lit(360, 50, 60, .8); lit(52, 158, 44, .8); lit(214, 150, 48, .8); lit(379, 164, 44, .8); lit(380, 120, 90, .7);
   HEROES.forEach((h, i) => { const p = TAV_POS[h.id]; if (G.tavSel === h.id) lit(p.x, p.y - 10 * p.s, 26 * p.s, 1); else if (G.tavHover === i) lit(p.x, p.y - 10 * p.s, 20 * p.s, .8); });
-  c.drawImage(tavL, 0, 0);
-  c.globalAlpha = .1 + .03 * Math.sin(t * 7); R(0, 30, 200, 210, '#ff8a3a'); c.globalAlpha = 1;
+  c.imageSmoothingEnabled = true; c.drawImage(tavL, 0, 0); c.imageSmoothingEnabled = false;
+  c.globalCompositeOperation = 'lighter';                                                     // 번지는 빛(블룸): 불빛마다 제 박자로 숨쉰다
+  for (const [x, y, r, col, sp, ph] of TAV_GLOW) { const a = .16 + .07 * Math.sin(t * sp + ph) + .03 * Math.sin(t * sp * 2.7 + ph), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  c.globalCompositeOperation = 'source-over';
   HEROES.forEach((h, i) => { const p = TAV_POS[h.id]; if (G.tavSel === h.id || G.tavHover === i) { const ay = p.y - 27 * p.s - 6 + (G.tavSel === h.id ? Math.round(Math.sin(t * 6)) * 2 : 0); R(p.x - 5, ay, 10, 3, G.tavSel === h.id ? '#f0c552' : '#fff'); R(p.x - 3, ay + 3, 6, 2, G.tavSel === h.id ? '#f0c552' : '#fff'); R(p.x - 1, ay + 5, 2, 2, G.tavSel === h.id ? '#f0c552' : '#fff'); } });
+  if (typeof drawTavBig === 'function') drawTavBig();
 }
 
 // ───────── 글자가 한 자씩 찍히는 설명 ─────────
@@ -257,7 +284,7 @@ function showMini(kind) {
   G.state = 'map'; G.paused = true;
   G.mg = kind === 'gauge' ? { kind, round: 0, hits: 0, res: [], pos: 0, dir: 1, zone: [.38, .62], sp: 1.1, wait: 0, msg: '' }
     : { kind, ph: 'show', t: 0, ball: Math.floor(rnd() * 3), slot: [0, 1, 2], swaps: 6 + Math.min(4, Math.floor(depth() / 2)), sw: null, pick: -1 };
-  vn('po', kind === 'gauge' ? '퍼팅 감각 훈련' : '컵 고르기', kind === 'gauge' ? '움직이는 표시를 초록 칸에서 멈춰 봐! 세 번 하는데, 갈수록 빨라져. 다 맞히면 좋은 걸 줄게.' : '공을 컵 하나에 넣고 섞을 거야. 눈 떼지 마! 공이 든 컵을 맞히면 유물을 줄게.',
+  vn('po', kind === 'gauge' ? '퍼팅 감각 훈련' : '컵 고르기', kind === 'gauge' ? '움직이는 표시를 초록 칸에서 멈춰 봐! 세 번 하는데, 갈수록 빨라져. 다 맞히면 좋은 걸 줄게.' : '공을 컵 하나에 넣고 섞을 거야. 눈 떼지 마! 공이 든 컵을 맞히면 골드랑 다시 뽑기를 줄게.',
     `<canvas id="mgc" width="220" height="70"></canvas><div class="vno row"><button class="btn" id="mgbtn" data-act="mg">${kind === 'gauge' ? '멈춰!' : '섞기 시작'}</button></div>`);
   $('mgc').addEventListener('click', e => { const r = e.target.getBoundingClientRect(); miniClick((e.clientX - r.left) / r.width * 220); });
 }
@@ -275,7 +302,7 @@ function drawMg() {
   const dt = clamp(G.time - (m.last === undefined ? G.time : m.last), 0, .1); m.last = G.time;
   const c = cv2.getContext('2d'), t = G.time; c.imageSmoothingEnabled = false; c.fillStyle = '#1b1728'; c.fillRect(0, 0, 220, 70);
   if (m.kind === 'gauge') {
-    if (m.wait > 0) { m.wait -= dt; if (m.wait <= 0) { if (m.round >= 3) { const g = m.hits * 25; G.gold += g; miniEnd(m.hits === 3 ? '세 번 다 맞혔네! 대단해. ' + giveRelic() + ' 골드도 ' + g + ' 줄게.' : m.hits ? m.hits + '번 맞혔어. 골드 ' + g + ' 가져가.' : '하나도 못 맞혔네… 다음엔 잘해 봐.'); return; } m.sp *= 1.45; const w = .24 - m.round * .06, a = .1 + rnd() * (.8 - w); m.zone = [a, a + w]; m.msg = ''; } }
+    if (m.wait > 0) { m.wait -= dt; if (m.wait <= 0) { if (m.round >= 3) { const g = m.hits === 3 ? 30 : m.hits * 25; G.gold += g; miniEnd(m.hits === 3 ? '세 번 다 맞혔네! 대단해. ' + giveRelic() + ' 골드도 ' + g + ' 줄게.' : m.hits ? m.hits + '번 맞혔어. 골드 ' + g + ' 가져가.' : '하나도 못 맞혔네… 다음엔 잘해 봐.'); return; } m.sp *= 1.45; const w = .24 - m.round * .06, a = .1 + rnd() * (.8 - w); m.zone = [a, a + w]; m.msg = ''; } }
     else { m.pos += m.dir * m.sp * dt; if (m.pos > 1) { m.pos = 1; m.dir = -1; } if (m.pos < 0) { m.pos = 0; m.dir = 1; } }
     c.fillStyle = '#08070c'; c.fillRect(8, 24, 204, 22); c.fillStyle = '#3b3550'; c.fillRect(10, 26, 200, 18); c.fillStyle = '#3f8a4c'; c.fillRect(10 + m.zone[0] * 200, 26, (m.zone[1] - m.zone[0]) * 200, 18); c.fillStyle = '#8ee06a'; c.fillRect(10 + m.zone[0] * 200, 26, (m.zone[1] - m.zone[0]) * 200, 3);
     c.fillStyle = '#fff'; c.fillRect(Math.round(10 + m.pos * 200) - 2, 20, 4, 30); c.fillStyle = '#f0c552'; c.fillRect(Math.round(10 + m.pos * 200) - 4, 16, 8, 4);
@@ -289,7 +316,7 @@ function drawMg() {
       if (!m.sw) { if (m.swaps <= 0) { m.ph = 'pick'; } else { const a = Math.floor(rnd() * 3); let b = Math.floor(rnd() * 2); if (b >= a) b++; m.sw = { a, b, t: 0 }; snd(300 + rnd() * 200, .04, 'triangle', .03); } }
       if (m.sw) { m.sw.t += dt; const u = Math.min(1, m.sw.t / dur), a = m.sw.a, b = m.sw.b, xa = X[m.slot[a]], xb = X[m.slot[b]]; pos[a] = xa + (xb - xa) * u; pos[b] = xb + (xa - xb) * u; lift[a] = Math.sin(u * 3.14) * 10; lift[b] = -Math.sin(u * 3.14) * 6; if (u >= 1) { const s2 = m.slot[a]; m.slot[a] = m.slot[b]; m.slot[b] = s2; m.sw = null; m.swaps--; } }
     }
-    if (m.ph === 'done') { lift[m.ball] = Math.min(18, m.t * 60); const hit = m.slot[m.ball] === m.pick; if (m.t > 1.2) { miniEnd(hit ? '맞혔어! 눈이 좋은데. ' + giveRelic() : (G.gold += 15, '아쉽네, 그 컵이 아니야. 위로금으로 골드 15 줄게.')); return; } }
+    if (m.ph === 'done') { lift[m.ball] = Math.min(18, m.t * 60); const hit = m.slot[m.ball] === m.pick; if (m.t > 1.2) { miniEnd(hit ? (G.gold += 50, G.rerolls++, '맞혔어! 눈이 좋은데. 골드 50이랑 다시 뽑기 한 번 줄게.') : (G.gold += 15, '아쉽네, 그 컵이 아니야. 위로금으로 골드 15 줄게.')); return; } }
     if (m.ph === 'show' || m.ph === 'done') tBall(c, pos[m.ball], 52);
     for (let i = 0; i < 3; i++) { const x = Math.round(pos[i]), y = Math.round(22 - lift[i]); pdisc(c, x, 58, 18, 4, 'rgba(0,0,0,.45)'); c.fillStyle = '#0b0a12'; c.fillRect(x - 17, y - 1, 34, 36); c.fillStyle = '#c8413b'; c.fillRect(x - 13, y, 26, 6); c.fillRect(x - 15, y + 6, 30, 28); c.fillStyle = '#e8706a'; c.fillRect(x - 13, y, 6, 34); c.fillStyle = '#8f1f1a'; c.fillRect(x + 9, y + 6, 6, 28); c.fillStyle = '#f0c552'; c.fillRect(x - 15, y + 28, 30, 3); }
     if (m.ph === 'pick') { c.fillStyle = Math.floor(t * 4) % 2 ? '#f0c552' : '#fff'; for (const x of X) c.fillRect(x - 3, 2, 6, 4); }

@@ -77,6 +77,11 @@ function draw() {
     const r = capR(); ctx.fillStyle = '#2a2640'; ctx.fillRect(hx - r - 2, hy - r + 2, r * 2 + 4, r * 2 - 2);
     ctx.fillStyle = '#8d87a3'; for (let i = -r; i <= r; i += 5) ctx.fillRect(hx + i - 1, hy - r + 2, 2, r * 2 - 2); ctx.fillRect(hx - r - 2, hy - 1, r * 2 + 4, 2);
     ctx.fillStyle = '#c08aff'; ctx.fillRect(hx - 4, hy - 2, 8, 7); ctx.fillStyle = '#2a0c50'; ctx.fillRect(hx - 1, hy, 2, 3); ctx.strokeStyle = '#c08aff'; ctx.lineWidth = 2; ctx.strokeRect(hx - 3, hy - 6, 6, 5);
+    if (playing) {                                 // 봉인 중이라는 글을 홀컵 위에 늘 띄워 둔다
+      const ty = hy - 44 + Math.round(Math.sin(G.time * 3) * 2), tx = '홀컵 봉인 중'; ctx.font = '700 11px RPixel, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const w = Math.ceil(ctx.measureText(tx).width / 2) + 6; ctx.fillStyle = '#08070c'; ctx.fillRect(hx - w - 1, ty - 9, w * 2 + 2, 18); ctx.fillStyle = '#2a0c50'; ctx.fillRect(hx - w, ty - 8, w * 2, 16);
+      ctx.fillStyle = '#e8d0ff'; ctx.fillText(tx, hx, ty + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
   }
   for (const g of LV.gates) drawGate(ctx, g.tx * T, g.ty * T, LV.gateAmt);
   if (!LV.unlocked) for (const l of LV.locks) drawLock(ctx, l.tx * T, l.ty * T);
@@ -159,7 +164,7 @@ function draw() {
   for (const p of LV.portals) if (vis(p.x, p.y)) glow(ctx, p.x, p.y, 34, '170,100,255', .4);
   for (const c of LV.chests) if (vis(c.x, c.y)) glow(ctx, c.x, c.y - 6, c.open ? 40 : 22 + Math.sin(t * 3 + c.x) * 5, c.cursed ? '190,90,255' : '255,200,80', c.open ? .5 : c.cursed ? .5 : .26);
   for (const c of LV.chests) if (c.cursed && !c.open && vis(c.x, c.y)) { ctx.fillStyle = '#f4f1e8'; ctx.fillRect(c.x - 4, c.y - 30, 8, 6); ctx.fillRect(c.x - 2, c.y - 24, 4, 2); ctx.fillStyle = '#2a0c50'; ctx.fillRect(c.x - 3, c.y - 28, 2, 2); ctx.fillRect(c.x + 1, c.y - 28, 2, 2); }
-  for (const m of LV.mons) if (m.elite && vis(m.x, m.y)) glow(ctx, m.x, m.y, 30 + Math.sin(t * 5) * 4, '255,200,60', .5);
+  for (const m of LV.mons) if (m.elite && vis(m.x, m.y)) glow(ctx, m.x, m.y, 34 + Math.sin(t * 5) * 5, '190,120,255', .6);
   for (const b of LV.bumpers) if (vis(b.x, b.y)) glow(ctx, b.x, b.y - 2, 24 + Math.max(0, b.hit) * 90, '170,130,255', .34);
   for (const o of LV.orbs) if (vis(o.x, o.y)) {
     const py = o.y + Math.sin(t * 4 + o.ph) * 2.5, col = o.gold ? '255,210,80' : o.heal ? '140,255,120' : '111,232,255';
@@ -179,6 +184,15 @@ function draw() {
     for (const f of G.fires) { const a = clamp(f.life, 0, 1), fl = Math.sin(t * 14 + f.ph) * 3; glow(ctx, f.x, f.y, 24, '255,110,30', .5 * a); ell(ctx, f.x, f.y - 3 - fl * .4, 6, 9 + fl, `rgba(255,130,40,${.8 * a})`); ell(ctx, f.x, f.y - 2, 3, 5, `rgba(255,230,140,${a})`); }
     const no = cnt('orbit') ? 1 + Math.floor(cnt('orbit') / 2) : 0;
     for (let i = 0; i < no; i++) { const an = G.time * (has('swarm') ? 6.4 : 3.2) + i * 6.2832 / no, ox = ball.x + Math.cos(an) * 36, oy = ball.y - ball.z * LIFT + Math.sin(an) * 30; glow(ctx, ox, oy, 18, '111,232,255', .7); ell(ctx, ox, oy, 5, 5, '#eaffff'); }
+    for (const q of G.mines) { const on = q.arm <= 0, bl = on && Math.floor(t * 4 + q.ph) % 2; glow(ctx, q.x, q.y, 14, '255,120,40', on ? .5 : .2); ctx.fillStyle = '#0b0a12'; ctx.fillRect(q.x - 6, q.y - 5, 12, 10); ctx.fillStyle = '#5c586c'; ctx.fillRect(q.x - 5, q.y - 4, 10, 8); ctx.fillStyle = bl ? '#ff5a1a' : '#8a2a10'; ctx.fillRect(q.x - 2, q.y - 2, 4, 4); ctx.fillStyle = '#8d87a3'; for (const [ox, oy] of [[-7, -1], [5, -1], [-1, -7], [-1, 5]]) ctx.fillRect(q.x + ox, q.y + oy, 2, 2); }
+    for (const a of G.axes) {                       // 도끼: 포물선으로 솟았다 떨어진다 (그림자는 바닥을 따라간다)
+      const u = clamp(a.t / a.T, 0, 1), x = a.x0 + (a.x1 - a.x0) * u, y = a.y0 + (a.y1 - a.y0) * u, z = Math.sin(u * 3.1416) * 70, r = t * 16;
+      ell(ctx, x, y, 7 - z * .04, 3, 'rgba(0,0,0,.4)'); ctx.strokeStyle = `rgba(255,236,140,${.5 * u})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(a.x1, a.y1, 30, 22, 0, 0, 6.2832); ctx.stroke();
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y - z)); ctx.rotate(Math.round(r / .7854) * .7854); ctx.fillStyle = '#6e4420'; ctx.fillRect(-1, -8, 3, 16); ctx.fillStyle = '#0b0a12'; ctx.fillRect(-8, -10, 10, 9); ctx.fillStyle = '#d8d4e6'; ctx.fillRect(-7, -9, 8, 7); ctx.fillStyle = '#fff'; ctx.fillRect(-7, -9, 2, 7); ctx.restore();
+    }
+    for (const b of G.blades) { glow(ctx, b.x, b.y, 18, '150,210,255', .6); ctx.save(); ctx.translate(Math.round(b.x), Math.round(b.y)); ctx.rotate(Math.round(t * 22 / .7854) * .7854); ctx.fillStyle = '#0b0a12'; ctx.fillRect(-11, -3, 22, 6); ctx.fillRect(-3, -11, 6, 22); ctx.fillStyle = '#9fd8ff'; ctx.fillRect(-10, -2, 20, 4); ctx.fillRect(-2, -10, 4, 20); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -2, 4, 4); ctx.restore(); }
+    if (G.frostFx) { const f = G.frostFx, u = 1 - f.t / .5; ctx.strokeStyle = `rgba(170,235,255,${1 - u})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (.3 + .7 * u), f.r * .8 * (.3 + .7 * u), 0, 0, 6.2832); ctx.stroke(); glow(ctx, f.x, f.y, f.r, '150,220,255', .35 * (1 - u)); }
+    if (G.novaFx) { const f = G.novaFx, u = 1 - f.t / .45; ctx.strokeStyle = `rgba(160,240,255,${1 - u})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(f.x, f.y, 130 * u + 4, 104 * u + 3, 0, 0, 6.2832); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${.7 * (1 - u)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y, 100 * u + 2, 80 * u + 2, 0, 0, 6.2832); ctx.stroke(); }
     for (const s of G.missiles) { glow(ctx, s.x, s.y, 16, '190,130,255', .8); ell(ctx, s.x, s.y, 4, 4, '#f0e0ff'); if (rnd() < .6) parts.push({ x: s.x, y: s.y, vx: 0, vy: 0, g: 0, life: .25, max: .25, color: '#c08aff', size: 3, drag: 1 }); }
     if (G.boltFx && G.boltFx.t > 0) { const b = G.boltFx, a = b.t / .2; ctx.strokeStyle = `rgba(255,250,190,${a})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.x + (rnd() - .5) * 30, b.y - 320); for (let i = 1; i < 7; i++) ctx.lineTo(b.x + (rnd() - .5) * 26, b.y - 320 + i * 46); ctx.lineTo(b.x, b.y); ctx.stroke(); glow(ctx, b.x, b.y, 60, '255,250,190', a * .8); }
   }
@@ -253,14 +267,15 @@ function draw() {
   // 화면 밖 홀컵 방향 표시, 번쩍임
   scrTf();
   if (playing && !G.sink) {
-    const [sx, sy] = w2s(hx, hy);
-    if (sx < 0 || sy < 44 || sx > VW || sy > VH - 62) {
-      const cx = VW / 2, cy = VH / 2, an = Math.atan2(sy - cy, sx - cx), k = Math.min((VW / 2 - 34) / Math.abs(Math.cos(an) || 1e-6), (VH / 2 - 78) / Math.abs(Math.sin(an) || 1e-6));
-      const ax = cx + Math.cos(an) * k, ay = cy + Math.sin(an) * k;
-      ctx.save(); ctx.translate(ax, ay); ctx.rotate(an);
-      ctx.fillStyle = 'rgba(8,7,12,.8)'; ctx.beginPath(); ctx.arc(0, 0, 16, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = '#f0c552'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -9); ctx.lineTo(-1, 0); ctx.lineTo(-6, 9); ctx.closePath(); ctx.fill(); ctx.restore();
-    }
+    const nav = (wx, wy, col, r) => {                                                       // 화면 밖에 있으면 가장자리에 방향 화살표
+      const [sx, sy] = w2s(wx, wy); if (!(sx < 0 || sy < HUD_T + 4 || sx > VW || sy > VH - HUD_B - 4)) return;
+      const cx = VW / 2, cy = VH / 2, an = Math.atan2(sy - cy, sx - cx), k = Math.min((VW / 2 - 34) / Math.abs(Math.cos(an) || 1e-6), (VH / 2 - Math.max(HUD_T, HUD_B) - 20) / Math.abs(Math.sin(an) || 1e-6));
+      ctx.save(); ctx.translate(cx + Math.cos(an) * k, cy + Math.sin(an) * k); ctx.rotate(an); const q = r / 16;
+      ctx.fillStyle = 'rgba(8,7,12,.8)'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(12 * q, 0); ctx.lineTo(-6 * q, -9 * q); ctx.lineTo(-1 * q, 0); ctx.lineTo(-6 * q, 9 * q); ctx.closePath(); ctx.fill(); ctx.restore();
+    };
+    for (const m of LV.mons) if (m.elite && !m.dead && m.hp > 0) nav(m.x, m.y, Math.sin(G.time * 5) > 0 ? '#c88cff' : '#9a5cf0', 15);   // 엘리트: 보라색
+    nav(hx, hy, '#f0c552', 16);                                                              // 홀컵: 금색
   }
   if (G.flash > 0) { ctx.fillStyle = `rgba(255,240,200,${G.flash * .55})`; ctx.fillRect(0, 0, VW, VH); }
   const vg = ctx.createRadialGradient(VW / 2, VH / 2, VH * .4, VW / 2, VH / 2, VW * .62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');

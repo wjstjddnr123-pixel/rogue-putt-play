@@ -31,37 +31,46 @@ const GLY = {
   magnet: ['WW....WW', 'XX....XX', 'XX....XX', 'XX....XX', 'XXX..XXX', '.XXXXXX.', '..XXXX..', '........'],
   eye: ['........', '..SSSS..', '.SWWWWS.', 'SWWXXWWS', 'SWWXKWWS', '.SWWWWS.', '..SSSS..', '........'],
   boot: ['..XX....', '..XX....', '..XX....', '..XX....', '..XXX...', '..XXXXX.', '..XXXXXX', '..xxxxxx'],
+  axe: ['..XXX...', '.XXXXX..', 'XXWXXXx.', 'XXXXXx..', '.XXXxS..', '..Xx.SS.', '......SS', '.......S'],
+  blade: ['...XX...', '..XWX...', '.XWXX...', 'XXXXXXXX', 'XXXXXXXX', '...XXWX.', '...XWX..', '...XX...'],
+  mine: ['...XX...', '.X.XX.X.', '..XXXX..', 'XXXWWXXX', 'XXXWXXXX', '..XXXX..', '.X.XX.X.', '...XX...'],
+  frost: ['X..XX..X', '.X.XX.X.', '..XXXX..', 'XXXWWXXX', 'XXXWWXXX', '..XXXX..', '.X.XX.X.', 'X..XX..X'],
   hole: ['........', '.SSSSSS.', 'SKKKKKKS', 'SKKKKKKS', 'SKKKKKKS', 'SKKKKKKS', '.SSSSSS.', '........'],
   coin: ['..XXXX..', '.XXXXXX.', 'XXXxxXXX', 'XXxXXXXX', 'XXxXXXXX', 'XXXxxXXX', '.XXXXXX.', '..XXXX..'],
   driver: ['......XX', '.....XX.', '....XX..', '...XX...', '..XX....', 'xxXX....', 'xxxx....', '.xxx....'],
   iron: ['......XX', '.....XX.', '....XX..', '...XX...', '..XX....', '.XX.....', 'xXX.....', 'xxxx....'],
   putter: ['....XX..', '....XX..', '....XX..', '....XX..', '....XX..', '....XX..', 'xxxxXX..', 'xxxxxx..'],
 };
-// 능력: 레벨업으로 얻고 5단계까지 강화된다. 유물: 상자·비밀 방·층 돌파 보상으로 얻는 하나뿐인 물건
+// 능력: 레벨업으로 얻고 4단계(ABL)까지 강화된다. 유물: 상자·비밀 방·층 돌파 보상으로 얻는 하나뿐인 물건
+const ABL = 4;                                   // 능력의 최고 레벨
 const pc = v => Math.round(v * 100) + '%';
 const AB = [
-  ['orbit', '수호 구슬', 'ab', 'orb', '#6fe8ff', L => `구슬 ${1 + Math.floor(L / 2)}개가 공 주위를 돌며 닿은 몬스터에게 공격력의 ${pc(.3 + .1 * L)} 피해`],
-  ['bolt', '벼락', 'ab', 'bolt', '#fff08a', L => `${(3.2 - .35 * L).toFixed(1)}초마다 가까운 몬스터에게 공격력의 ${pc(.5 + .2 * L)} 피해`],
-  ['missile', '마력 화살', 'ab', 'up', '#c08aff', L => `${(2.6 - .3 * L).toFixed(1)}초마다 유도 화살을 쏜다. 공격력의 ${pc(.4 + .15 * L)} 피해`],
-  ['pulse', '충격파', 'ab', 'burst', '#ffb030', L => `공을 칠 때마다 주변 ${60 + 12 * L} 범위에 공격력의 ${pc(.4 + .15 * L)} 피해`],
-  ['trail', '화염 궤적', 'ab', 'flame', '#ff8a3a', L => `구르는 공이 ${(1.5 + .3 * L).toFixed(1)}초 동안 타는 불길을 남긴다 (0.4초마다 공격력의 ${pc(.15 + .05 * L)})`],
-  ['meteor', '유성 낙하', 'ab', 'flame', '#ff5a5a', L => `뜬 공이 착지할 때 ${50 + 8 * L} 범위에 공격력의 ${pc(.4 + .2 * L)} 피해`],
-  ['boom', '연쇄 폭발', 'ab', 'burst', '#ff8a3a', L => `쓰러진 몬스터가 폭발해 주변에 피해 ${8 * L}`],
-  ['arc', '번개 사슬', 'ab', 'bolt', '#9fd8ff', L => `몬스터를 치면 가까운 다른 몬스터에게 그 피해의 ${pc(.2 * L)}`],
-  ['crit', '급소 가격', 'ab', 'sword', '#ff5a5a', L => `${pc(.08 * L)} 확률로 3배 피해`],
-  ['chain', '연쇄 반동', 'ab', 'bolt', '#c08aff', L => `벽에 튕길 때마다 다음 타격 피해 +${pc(.15 * L)} (최대 3번)`],
-  ['thorn', '가시 갑옷', 'ab', 'burst', '#a0c060', L => `몬스터가 와서 부딪힐 때 반격 피해 +${6 * L}`],
-  ['sword', '날 선 징', 'ab', 'sword', '#d8d4e6', L => `공격력 +${4 * L}`],
-  ['heart', '강철 심장', 'ab', 'heart', '#e0564e', L => `최대 체력 +${20 * L}`],
+  ['orbit', '수호 구슬', 'ab', 'orb', '#6fe8ff', L => `구슬 ${1 + Math.floor(L / 2)}개가 공 주위를 돌며 닿은 몬스터에게 공격력의 ${pc(.35 + .12 * L)} 피해`],
+  ['bolt', '벼락', 'ab', 'bolt', '#fff08a', L => `${(3 - .4 * L).toFixed(1)}초마다 가까운 몬스터에게 공격력의 ${pc(.6 + .25 * L)} 피해`],
+  ['missile', '마력 화살', 'ab', 'up', '#c08aff', L => `${(2.4 - .35 * L).toFixed(1)}초마다 유도 화살을 쏜다. 공격력의 ${pc(.45 + .2 * L)} 피해`],
+  ['axe', '도끼 투척', 'ab', 'axe', '#d8d4e6', L => `${(3.4 - .45 * L).toFixed(1)}초마다 도끼가 포물선을 그리며 날아가 떨어진 자리 주변에 공격력의 ${pc(.9 + .3 * L)} 피해`],
+  ['blade', '회전 칼날', 'ab', 'blade', '#9fd8ff', L => `${(4 - .45 * L).toFixed(1)}초마다 칼날이 나갔다 돌아오며 지나간 몬스터를 벤다. 공격력의 ${pc(.4 + .15 * L)} 피해`],
+  ['mine', '함정 지뢰', 'ab', 'mine', '#ff8a3a', L => `공이 멈춘 자리에 지뢰를 놓는다. 몬스터가 밟으면 ${56 + 6 * L} 범위에 공격력의 ${pc(1 + .4 * L)} 피해`],
+  ['frost', '서리 고리', 'ab', 'frost', '#9fe8ff', L => `${(5 - .5 * L).toFixed(1)}초마다 주변 ${80 + 10 * L} 범위를 ${(.5 + .15 * L).toFixed(1)}초 얼리고 공격력의 ${pc(.3 + .1 * L)} 피해`],
+  ['pulse', '충격파', 'ab', 'burst', '#ffb030', L => `공을 칠 때마다 주변 ${60 + 15 * L} 범위에 공격력의 ${pc(.45 + .2 * L)} 피해`],
+  ['trail', '화염 궤적', 'ab', 'flame', '#ff8a3a', L => `구르는 공이 ${(1.5 + .4 * L).toFixed(1)}초 동안 타는 불길을 남긴다 (0.4초마다 공격력의 ${pc(.2 + .07 * L)})`],
+  ['meteor', '유성 낙하', 'ab', 'flame', '#ff5a5a', L => `뜬 공이 착지할 때 ${50 + 10 * L} 범위에 공격력의 ${pc(.5 + .25 * L)} 피해`],
+  ['boom', '연쇄 폭발', 'ab', 'burst', '#ff8a3a', L => `쓰러진 몬스터가 폭발해 주변 ${70 + 8 * L} 범위에 공격력의 ${pc(.3 + .2 * L)} 피해`],
+  ['arc', '번개 사슬', 'ab', 'bolt', '#9fd8ff', L => `몬스터를 치면 가까운 다른 몬스터에게 그 피해의 ${pc(.25 * L)}`],
+  ['crit', '급소 가격', 'ab', 'sword', '#ff5a5a', L => `${pc(.1 * L)} 확률로 3배 피해`],
+  ['chain', '연쇄 반동', 'ab', 'bolt', '#c08aff', L => `벽에 튕길 때마다 다음 타격 피해 +${pc(.18 * L)} (최대 3번)`],
+  ['thorn', '가시 갑옷', 'ab', 'burst', '#a0c060', L => `몬스터가 와서 부딪힐 때 반격 피해 +${8 * L}, 받는 피해 -${L}`],
+  ['sword', '날 선 징', 'ab', 'sword', '#d8d4e6', L => `공격력 +${5 * L}`],
+  ['heart', '강철 심장', 'ab', 'heart', '#e0564e', L => `최대 체력 +${25 * L}`],
   ['shield', '가죽 덧댐', 'ab', 'shield', '#6a8ad8', L => `방어력 +${2 * L} (몬스터 피해 감소)`],
-  ['vamp', '흡혈 송곳니', 'ab', 'drop', '#c8283e', L => `몬스터를 쓰러뜨리면 체력 +${3 * L}`],
-  ['moss', '재생의 이끼', 'ab', 'leaf', '#5fbf4a', L => `층을 깰 때 체력 +${8 * L}`],
-  ['scholar', '학자의 안경', 'ab', 'eye', '#f0c552', L => `얻는 경험치 +${pc(.12 * L)}`],
-  ['orbmag', '구슬 자석', 'ab', 'magnet', '#6fe8ff', L => `경험치 구슬을 ${60 + 30 * L} 거리에서 끌어당긴다`],
-  ['glove', '강타 장갑', 'ab', 'fist', '#d9a05a', L => `퍼터 최대 세기 +${pc(.08 * L)}`],
-  ['long', '장타자', 'ab', 'up', '#f0c552', L => `드라이버 비거리 +${pc(.08 * L)}`],
-  ['windbreak', '바람막이', 'ab', 'swirl', '#b9b4c8', L => `바람의 영향 -${pc(.18 * L)}`],
-  ['quick', '속사', 'ab', 'hour', '#8ee06a', L => `다음 샷까지의 재사용 시간 -${pc(.08 * L)}`],
+  ['vamp', '흡혈 송곳니', 'ab', 'drop', '#c8283e', L => `몬스터를 쓰러뜨리면 체력 +${2 * L}`],
+  ['moss', '재생의 이끼', 'ab', 'leaf', '#5fbf4a', L => `층을 깰 때 체력 +${10 * L}`],
+  ['scholar', '학자의 안경', 'ab', 'eye', '#f0c552', L => `얻는 경험치 +${pc(.15 * L)}`],
+  ['orbmag', '구슬 자석', 'ab', 'magnet', '#6fe8ff', L => `경험치 구슬을 ${70 + 40 * L} 거리에서 끌어당긴다`],
+  ['glove', '강타 장갑', 'ab', 'fist', '#d9a05a', L => `퍼터 최대 세기 +${pc(.1 * L)}, 퍼터 피해 +${pc(.08 * L)}`],
+  ['long', '장타자', 'ab', 'up', '#f0c552', L => `드라이버 비거리 +${pc(.1 * L)}, 드라이버 피해 +${pc(.08 * L)}`],
+  ['windbreak', '바람막이', 'ab', 'swirl', '#b9b4c8', L => `바람의 영향 -${pc(.22 * L)}, 추락·함정 피해 -${pc(.1 * L)}`],
+  ['quick', '속사', 'ab', 'hour', '#8ee06a', L => `다음 샷까지의 재사용 시간 -${pc(.09 * L)}`],
   ['berserk', '광전사의 가면', 'relic', 'skull', '#e0564e', '체력이 절반 이하면 공격력 2배'],
   ['pierce', '관통탄', 'relic', 'up', '#ff5a5a', '빠른 공이 몬스터를 뚫고 지나간다'],
   ['haste', '가속 룬', 'relic', 'up', '#6fe8ff', '몬스터를 쓰러뜨리면 공이 다시 빨라진다'],
@@ -91,9 +100,15 @@ const AB = [
   ['nova', '대폭발', 'fuse', 'burst', '#ff8a3a', '충격파 + 연쇄 폭발 — 충격파 범위 2배, 몬스터 폭발의 범위와 피해가 커진다'],
   ['execute', '처형', 'fuse', 'skull', '#ff5a5a', '급소 가격 + 날 선 징 — 체력 30% 이하로 떨어질 몬스터는 일격에 쓰러진다 (보스 제외)'],
   ['blood', '피의 갑옷', 'fuse', 'heart', '#e0566e', '강철 심장 + 흡혈 송곳니 — 모든 체력 회복량 2배'],
+  ['tempest', '칼날 폭풍', 'fuse', 'axe', '#9fd8ff', '도끼 투척 + 회전 칼날 — 도끼가 한 번에 세 자루씩 날아가고, 칼날이 두 방향으로 나간다'],
+  ['glacier', '빙하 지대', 'fuse', 'frost', '#9fe8ff', '함정 지뢰 + 서리 고리 — 지뢰가 터지면 주변을 1.5초 얼리고, 서리 고리의 범위가 1.5배가 된다'],
+  ['autoamp', '마력 증폭기', 'relic', 'gem', '#c08aff', '저절로 발동하는 공격 능력의 피해 +30%'],
+  ['bigshot', '묵직한 헤드', 'relic', 'driver', '#f0c552', '드라이버 강타의 피해 +35%, 기절 시간 +0.5초'],
+  ['goldhand', '황금 손', 'relic', 'coin', '#ffd24a', '골드 획득 +30%'],
+  ['firstaid', '응급 상자', 'relic', 'heart', '#8ee06a', '층마다 한 번, 체력이 30% 아래로 떨어지면 체력 +30'],
   ['metro', '메트로놈', 'relic', 'hour', '#f0c552', '다음 샷까지의 재사용 시간 -20%'],
   ['giant', '거인의 힘', 'relic', 'fist', '#b08850', '나무 상자를 부숴도 속도를 잃지 않고 경험치를 얻는다'],
-].map(([id, name, kind, gl, col, d]) => { const f = typeof d === 'function' ? d : () => d; return { id, name, kind, max: kind === 'ab' ? 5 : 1, d: f, desc: f(1), icon: iconURL(GLY[gl], col, '#2a2236') }; });
+].map(([id, name, kind, gl, col, d]) => { const f = typeof d === 'function' ? d : () => d; return { id, name, kind, max: kind === 'ab' ? ABL : 1, d: f, desc: f(1), icon: iconURL(GLY[gl], col, '#2a2236') }; });
 const DEV = { on: false, floor: 0, room: -1, god: false, noMon: false, bright: false, secrets: false, char: 0, allBalls: false };
 $('gold-i').src = iconURL(GLY.coin, '#ffd24a', '#b8862a');
 const FLAG = iconURL(['..X.....', '..XRRR..', '..XRRRR.', '..XRR...', '..X.....', '..X.....', '.xxxx...', 'xxxxxx..'], '#d8d4e6', '#5fbf4a');
@@ -123,14 +138,14 @@ const CHARS = [
   { id: 'rubber', name: '탱탱 공', d: '벽에 튕길수록 세진다', sp: '탄성 — 벽에 튕겨도 속도를 잃지 않고, 튕길 때마다 피해 +20% (최대 3번)', col: '#ff8ac0', rubber: true },
 ];
 const CHR = () => CHARS.find(c => c.id === G.char) || CHARS[0];
-// 능력 조합: 두 능력이 모두 Lv5 가 되면 저절로 완성된다
-const FUSE = [['trail', 'meteor', 'inferno'], ['bolt', 'arc', 'storm'], ['orbit', 'missile', 'swarm'], ['pulse', 'boom', 'nova'], ['crit', 'sword', 'execute'], ['heart', 'vamp', 'blood']];
+// 능력 조합: 두 능력이 모두 최고 레벨(ABL)이 되면 저절로 완성된다
+const FUSE = [['trail', 'meteor', 'inferno'], ['bolt', 'arc', 'storm'], ['orbit', 'missile', 'swarm'], ['pulse', 'boom', 'nova'], ['crit', 'sword', 'execute'], ['heart', 'vamp', 'blood'], ['axe', 'blade', 'tempest'], ['mine', 'frost', 'glacier']];
 // 갈림길: 다음 층의 성격을 고른다
 const ROUTES = [
   { id: 'hunt', name: '사냥터', d: '방마다 몬스터 +2<br>엘리트 1마리', icon: ['skull', '#e0564e'], mon: 2, elite: 1 },
   { id: 'trap', name: '함정 회랑', d: '가시 함정이 깔려 있다<br>들어서면 체력 +30', icon: ['heart', '#8ee06a'], spike: 3, heal: 30, elite: 0 },
   { id: 'vault', name: '보물 창고', d: '보물상자 +2, 저주 상자 하나<br>몬스터 체력 +50%', icon: ['gem', '#f0c552'], chest: 2, cursed: 1, hp: 1.5 },
-  { id: 'elite', name: '엘리트 소굴', d: '엘리트 3마리<br>쓰러뜨리면 유물과 골드', icon: ['sword', '#f0c552'], elite: 3 },
+  { id: 'elite', name: '엘리트 소굴', d: '엘리트 3마리<br>하나가 열쇠와 유물을 갖고 있다', icon: ['sword', '#f0c552'], elite: 3 },
   { id: 'calm', name: '고요한 길', d: '방마다 몬스터 -1, 바람 없음<br>엘리트도 없다', icon: ['leaf', '#9fd8ff'], mon: -1, wind: 0, elite: 0 },
   { id: 'frozen', name: '빙결 동굴', d: '바닥 전체가 얼음이다<br>이 층의 경험치와 골드 1.5배', icon: ['boot', '#9fd8ff'], ice: true, xp: 1.5 },
   { id: 'abyss', name: '칠흑의 층', d: '스위치를 켜기 전에는 거의 아무것도 보이지 않는다<br>이 층의 경험치와 골드 1.5배', icon: ['eye', '#8d87a3'], dark: true, xp: 1.5 },
@@ -145,10 +160,10 @@ const SHOP = [
   { id: 'whet', name: '숫돌', d: '공격력 +3', cost: 60, icon: ['sword', '#d8d4e6'], buy() { G.atk += 3; } },
   { id: 'dice', name: '주사위 주머니', d: '다시 뽑기 +2', cost: 25, icon: ['coin', '#8ee06a'], buy() { G.rerolls += 2; } },
   { id: 'book', name: '지식의 서', d: '즉시 레벨업 — 능력을 하나 고른다', cost: 80, icon: ['up', '#6fe8ff'], buy() { G.lv++; G.pending++; } },
-  { id: 'relic', name: '수상한 유물', d: '무작위 유물 하나', cost: 90, icon: ['gem', '#f0c552'], ok: () => abPool('relic').length > 0, buy() { const a = pick(abPool('relic')); grantAbility(a); got(a); } },
+  { id: 'relic', name: '수상한 유물', d: '무작위 유물 하나', cost: 120, icon: ['gem', '#f0c552'], ok: () => abPool('relic').length > 0, buy() { const a = pick(abPool('relic')); grantAbility(a); got(a); } },
   { id: 'ball', name: '특수 공', d: '무작위 특수 공 하나 (빈칸이 있어야 한다)', cost: 30, icon: ['orb', '#f0c552'], ok: () => G.balls.length < 3, buy() { G.balls.push(pick(BALLS).id); } },
 ];
-function addGold(n, x, y) { n = Math.round(n * (LV.xpMul || 1) * (CHR().gold ? (G.syn && G.hero === 'hanna' ? 2 : CHR().gold) : 1)); G.gold += n; if (x !== undefined) floatText(x, y - 14, '+' + n + ' G', '#ffd24a'); renderStats(); }
+function addGold(n, x, y) { n = Math.round(n * (has('goldhand') ? 1.3 : 1) * (LV.xpMul || 1) * (CHR().gold ? (G.syn && G.hero === 'hanna' ? 2 : CHR().gold) : 1)); G.gold += n; if (x !== undefined) floatText(x, y - 14, '+' + n + ' G', '#ffd24a'); renderStats(); }
 function showShop() {                            // 층 사이 상점
   if (!G.shop) G.shop = shuffle(SHOP).slice(0, 4).map(it => ({ it, sold: false }));
   G.inShop = true;

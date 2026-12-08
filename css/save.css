@@ -1,0 +1,3 @@
+/* 이어하기 (타이틀) */
+#overlay p.savenote { margin: calc(-6px * var(--k)) 0 calc(2px * var(--k)); font-size: calc(12px * var(--k)); line-height: 1.3; color: #ffe9a8; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.port #overlay p.savenote { font-size: calc(14px * var(--k)); margin-top: calc(-4px * var(--k)); }
