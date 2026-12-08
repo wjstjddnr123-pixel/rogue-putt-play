@@ -225,9 +225,10 @@ function drawTavern() {
 
 // ───────── 글자가 한 자씩 찍히는 설명 ─────────
 let typer = null;
-function typeText(el, txt) {
-  clearInterval(typer); let i = 0; el.textContent = ''; el.dataset.full = txt;
-  typer = setInterval(() => { i += 2; el.textContent = txt.slice(0, i); if (i % 6 === 0) snd(700, .012, 'square', .01); if (i >= txt.length) { clearInterval(typer); typer = null; } }, 26);
+function typeText(el, txt) {                       // 전체 글을 안 보이게 먼저 깔아 두고 앞에서부터 드러낸다 → 찍히는 동안 상자 크기·줄바꿈이 변하지 않는다
+  clearInterval(typer); let i = 0; el.dataset.full = txt; el.innerHTML = '<span></span><span class="ghost"></span>';
+  const on = el.firstChild, off = el.lastChild; off.textContent = txt;
+  typer = setInterval(() => { i += 2; on.textContent = txt.slice(0, i); off.textContent = txt.slice(i); if (i % 6 === 0) snd(700, .012, 'square', .01); if (i >= txt.length) { clearInterval(typer); typer = null; el.textContent = txt; } }, 26);
 }
 function typeSkip() { if (!typer) return false; clearInterval(typer); typer = null; document.querySelectorAll('[data-full]').forEach(e => { e.textContent = e.dataset.full; }); return true; }
 // 장면: 왼쪽에 큰 도트 인물, 오른쪽 아래에 말 상자
